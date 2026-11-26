@@ -117,7 +117,7 @@ Transition mood: end
 - Total 24.0 s (was 23.5): proof scene held longer; outro title is "From stripes to polyps." (reads better than an arrow glyph).
 - Scene 2 paint-in slowed to ~0.8 s and the box/chip re-timed so "Label comes free" holds >1 s (Hyperframes craft check flagged 0.66 s).
 - Audio mastered after render to about -16.6 LUFS (raw mix was -24 LUFS).
-- Poster baked as frame 0 (mosaic at 14.3 s).
+- Poster baked as frame 0 (Scene 1 settled frame at 2.6 s).
 
 **Music mood for this video:** steady, clean, cinematic-leaning
 **Audio summary:** a quiet bed fades in; the stripes land with a small deflating thud; the polyp's paint-in gets the first bell on a strong beat; six soft ticks carry the mosaic; two bar ticks lead to a bell on 87.3%; one soft thud for the title; the bed fades out.
