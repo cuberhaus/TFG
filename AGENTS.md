@@ -1,6 +1,6 @@
 # TFG — Polyp Detection (Bachelor's Thesis)
 
-FIB-UPC Bachelor's Thesis: deep learning system for polyp detection in colonoscopy. Trains Faster R-CNN, RetinaNet, and SSD on data augmented by CycleGAN and SPADE generative models, with hyperparameter search via Optuna and Ray Tune.
+FIB-UPC Bachelor's Thesis: polyp detection in colonoscopy using Faster R-CNN, with hyperparameter search via Optuna and Ray Tune. CycleGAN generation was unsuccessful; SPADE and RetinaNet/SSD evaluation remained future work. See the README for the later diffusion-based follow-up.
 
 ## Architecture
 

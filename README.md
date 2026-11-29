@@ -1,10 +1,10 @@
-# TFG — Polyp Detection with Generative Data Augmentation
+# TFG — Polyp Detection and Synthetic Data Research
 
-Bachelor's Thesis (*Treball de Fi de Grau*) at [FIB-UPC](https://www.fib.upc.edu/) — a deep learning system for polyp detection in colonoscopy videos, using generative models for synthetic data augmentation.
+Bachelor's Thesis (*Treball de Fi de Grau*) at [FIB-UPC](https://www.fib.upc.edu/) — polyp detection in colonoscopy images and an investigation into synthetic training data.
 
 ## Abstract
 
-This project investigates generative deep learning models for image-to-image translation to improve polyp detection in colonoscopies. Medical imaging datasets often suffer from scarcity, limited diversity, and variable quality. By leveraging generative models (CycleGAN, SPADE) to synthesize realistic training images, the project augments the existing LDPolypVideo dataset and trains object detection models (Faster R-CNN, RetinaNet, SSD) with improved precision and recall. Hyperparameter optimization is performed with Optuna and Ray Tune.
+The thesis trained and evaluated Faster R-CNN on LDPolypVideo, with hyperparameter optimization using Optuna and Ray Tune. Its CycleGAN experiment did not produce usable synthetic training images; SPADE and training and evaluation of RetinaNet and SSD were left for future work. A later Stable Diffusion and LoRA follow-up explores polyp inpainting, but whether its images improve detector accuracy has not yet been tested.
 
 **Keywords:** Machine Learning, Computer Vision, Generative Models, Image-to-Image Translation, Object Detection
 
@@ -84,7 +84,7 @@ The dashboard provides:
 | **Performance Explorer** | Compare AP, AR, F1 across all configurations |
 | **Inference** | Single & batch image inference with bounding-box visualization |
 | **Training Losses** | Plot epoch/batch losses for any training run |
-| **Generative Augmentation** | Train/test CycleGAN and SPADE, browse generated images |
+| **Generative Augmentation** | Explore CycleGAN and SPADE experiments and generated images |
 | **Hyperparameter Tuning** | Optuna HPO with live logs and result visualization |
 
 ## CLI Quick Start
