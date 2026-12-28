@@ -1,0 +1,299 @@
+\chapter{Análisis del dataset}
+
+% The images appeared dark on pycharm but when saved they appear in light mode for some reason, no need to open them in jupyter
+\subsubsection{Objetivo y Metodología:}
+
+El objetivo principal de esta sección del análisis de datos es comprender las propiedades de las cajas delimitadoras (bounding boxes) en nuestro conjunto de datos. Estas cajas representan las ubicaciones de los objetos de interés (posiblemente pólipos) en las imágenes médicas. Comprender su distribución, dimensiones y ubicaciones relativas es esencial para el desarrollo de un modelo de detección de objetos robusto y preciso.
+
+\section{Análisis de las cajas delimitadoras}
+Inicialmente, extraemos todas las cajas delimitadoras de nuestro conjunto de datos utilizando la función 'get all bounding boxes'. Esto nos permite analizar y visualizar las dimensiones y posiciones de los objetos dentro de las imágenes.
+
+Función 'get all bounding boxes': Esta función se aprovecha de que la clase CustomDataset ya conoce la estructura de los datos y extrae la información de las cajas delimitadoras a partir de esa clase. Itera a través de todos los elementos y devuelve una lista con todas las cajas.
+
+\subsection{Implementación del análisis de datos}
+
+\subsubsection{Cálculo de centros de cajas}
+Mediante 'get bbox centers' calculamos los centros de estas cajas delimitadoras. Este paso es vital para entender dónde tienden a ubicarse los objetos dentro de las imágenes, lo cual puede indicar, por ejemplo, si hay una tendencia de los pólipos a aparecer en regiones específicas
+
+Función 'get bbox centers': Esta función toma una lista de cajas delimitadoras y a partir de las posiciones xmin ymin xmax y ymax calcula el centro de las cajas iterando sobre la lista.
+
+\subsubsection{Agrupamiento con K-means}
+Se aplican técnicas de agrupamiento (clustering) para identificar patrones en los datos de las cajas delimitadoras. Utilizamos el algoritmo K-means, una técnica de aprendizaje no supervisado, para agrupar los centros de las cajas en diferentes categorías. Este proceso se facilita con funciones como 'calculate wcss' y 'cluster bounding boxes'. El primero calcula la suma de cuadrados dentro del grupo para diferentes números de grupos, lo que nos ayuda a determinar el número óptimo de grupos.
+
+Función 'calculate wcss': Esta función calcula la suma de cuadrados intra-clusters para diferentes números de clústers usando el algoritmo de clustering K-means. 
+\begin{itemize}
+    \item Parámetros:
+    \begin{itemize}
+        \item data: lista de los centros de las cajas delimitadoras.
+        \item max k: máximo número de clusters que se van a provar.
+    \end{itemize}
+    \item Proceso: 
+    \begin{itemize}
+        \item La función inicia un bucle que empieza desde 1 hasta 'max k'
+        \item Para cada valor 'k' se ejecuta el algoritmo K-Means sobre los datos 'data'
+        \item kmeans.inertia: Obtiene la suma de las distancias al cuadrado de las muestras a su centro de clúster más cercano. Este valor es el WCSS para el número de clústeres 'k'
+        \item Almacenamos el valor del WCSS para este número de clústeres en una lista.
+    \end{itemize}
+\end{itemize}
+
+Función 'cluster bounding boxes': El objetivo de esta función es agrupar los centros de las cajas delimitadoras usando el algoritmo de clustering K-means. Esto es útil para identificar patrones comunes en la posición de los objetos dentro de las imágenes.
+
+\begin{itemize}
+    \item Parámetros
+    \begin{itemize}
+        \item bbox centers: Lista de los centros de las cajas delimitadoras. En el formato [xcenter, ycenter].
+        \item n clusters: El número de clústeres a formar.
+    \end{itemize}
+    \item Proceso:
+    \begin{itemize}
+        \item Inicializa y aplica el algoritmo de K-Means con el valor 'n clusters'  y con una semilla aleatoria para reproducibilidad 'random state = 0'
+        \item Obtención de resultados: 
+        \begin{itemize}
+            \item 'kmeans.cluster centers ': Recupera los centros de los clústeres calculados por K-Means, que representan el "centro" promedio de cada clúster
+            \item 'kmeans.labels ': Obtiene las etiquetas de clúster para cada punto de datos, indicando a qué clúster pertenece cada centro de caja delimitadora.
+        \end{itemize}
+    \end{itemize}
+    \item Retorno:
+    \begin{itemize}
+        \item 'centers': Los centros de los clústeres calculados
+        \item 'kmeans.labels': Las etiquetas de clúster para cada centro de caja delimitadora
+    \end{itemize}
+\end{itemize}
+
+
+
+\subsubsection{Visualización de resultados}
+
+Para interpretar los resultados del análisis se realizan varias visualizaciones. Por ejemplo, se utiliza 'plot elbow' para mostrar el método del codo, que ayuda en la selección del número óptimo de clústers para K-means. Las funciones 'plot cluster centers' y 'plot cluster centers with bbox centers' se utilizan para visualizar los centros de los clústeres y cómo se relacionan estos con los centros de las cajas delimitadoras.
+
+Función 'plot elbow'
+
+\begin{itemize}
+    \item Parámetro: 
+    \begin{itemize}
+        \item 'wcss': Una lista de valores de WCSS. Cada valor en esta lista representa la suma de cuadrados dentro del clúster para un número específico de clústeres. Por ejemplo, el primer elemento es el WCSS para 1 clúster, el segundo para 2 clústeres, y así sucesivamente.
+    \end{itemize}
+    \item Proceso: 
+    \begin{itemize}
+        \item Dada la lista de valores, crea un gráfico de línea que muestra cómo cambia el valor de WCSS a medida que aumenta el número de clústeres. 
+        \item Configura el estilo de la gráfica, añade títulos y demás.
+    \end{itemize}
+\end{itemize}
+
+Función 'plot cluster centers':
+\begin{itemize}
+    \item Parámetros:
+    \begin{itemize}
+        \item 'centers': Una lista que contiene las coordenadas de los centros de los clústeres. Los centros son de la forma: (xcenter, ycenter)
+    \end{itemize}
+    \item Proceso:
+    \begin{itemize}
+        \item Utiliza un gráfico de dispersión 'scatter plot' para dibujar los centros de los clústeres
+    \end{itemize}
+\end{itemize}
+
+Función 'plot cluster centers with bbox centers': Idéntico a 'plot cluster centers' pero además muestra los centros de todas las cajas delimitadoras.
+
+\begin{itemize}
+    \item Parámetros:
+    \begin{itemize}
+        \item 'centers': Lista que contiene los centros de los clústeres. Cada elemento es un par de coordenadas (x,y).
+        \item 'bbox centers': lista que contiene los centros de las cajas delimitadoras. Al igual que 'centers' es un par de coordenadas (x,y).
+    \end{itemize}
+    \item Proceso:
+    \begin{itemize}
+        \item Utiliza un gráfico de dispersión para mostrar los centros de las cajas delimitadoras.
+        \item De manera similar, muestra los centros de los clústeres en color rojo.
+    \end{itemize}
+\end{itemize}
+
+Función 'plot density of bbox centers':
+
+\begin{itemize}
+    \item Parámetros: 
+    \begin{itemize}
+        \item bbox centers: Una lista que contiene las coordenadas de los centros de las cajas delimitadoras.
+    \end{itemize}
+    \item Proceso:
+    \begin{itemize}
+        \item Crea un gráfico de densidad utilizando KDE, Kernel Density Estimate.
+        \item El gráfico de densidad muestra las regiones donde hay mayor concentración de centros.
+    \end{itemize}
+\end{itemize}
+
+Función 'plot density of bbox centers with clusters': Idéntico a plot density of bbox centers pero con centros de clusters.
+
+%\subsubsection{Análisis de Silueta}
+
+\subsection{Resultados del análisis}
+\subsubsection{Método del codo}
+Se calcula la suma de cuadrados dentro del cluster (WCSS) para un rango de números de clusters. Se busca un 'codo' en el gráfico, que indica un cambio en la tasa de disminución y sugiere un número óptimo de clusters.
+
+En nuestro caso podemos ver que el método del codo muestra un punto de inflexión que sugiere que el número óptimo de clusters se encuentra en 3. Esto sugiere que las bounding boxes se pueden agrupar de manera efectiva en tres clusters.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8 \linewidth]{png/data/elbow_method.png}
+    \caption{Método del codo}
+    \label{fig:elbow_method}
+    \vspace{\baselineskip} % Add some vertical space for the citation
+    \textit{Fuente: Creación propia}
+\end{figure}
+
+\subsubsection{Análisis de Silueta}
+En el análisis de silueta se calcula la puntuación de silueta para el mismo rango de números de clústeres. Una puntuación alta indica que el clúster está bien separado de otros clústeres.
+
+Los resultados del análisis de silueta complementan el resultado anterior al proporcionar un sentido de cuán distintos son estos clústeres entre sí. En este caso vemos que los valores son altos para 8, 6 y para 2 clústeres. Dado que 8 clústeres parece una separación compleja y sigue dando buenos resultados, nos decantaremos por usar ese número de clústeres junto al resultado anterior de 3 clústeres.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8 \linewidth]{png/data/silhouette_scores.png}
+    \caption{Análisis de silueta}
+    \label{fig:silhouette_scores}
+    \vspace{\baselineskip} % Add some vertical space for the citation
+    \textit{Fuente: Creación propia}
+\end{figure}
+
+\subsubsection{Gráficos de los centros de los clústeres}
+Los resultados muestran que los clusteres están distribuidos de manera equidistante a lo largo del espacio de las imágenes. Este patrón equidistante sugiere que los polipos están uniformemente distribuidos en términos de ubicación dentro de las imágenes.
+
+%\begin{figure}[H]
+%    \centering
+%    \includegraphics[width=0.8 \linewidth]{png/data/cluster_centers_3.png}
+%    \caption{}
+%    \label{fig:cluster_centers_3}
+%    \vspace{\baselineskip} % Add some vertical space for the citation
+%    \textit{Fuente: Creación propia}
+%\end{figure}
+%
+%\begin{figure}[H]
+%    \centering
+%    \includegraphics[width=0.8 \linewidth]{png/data/cluster_centers8.png}
+%    \caption{}
+%    \label{fig:cluster_centers8}
+%    \vspace{\baselineskip} % Add some vertical space for the citation
+%    \textit{Fuente: Creación propia}
+%\end{figure}
+\begin{figure}[H]
+    \centering
+    \begin{minipage}{0.49\linewidth}
+        \includegraphics[width=\linewidth]{png/data/cluster_centers_3.png}
+        \caption{Centros de 3 clusters}
+        \label{fig:cluster_centers_3}
+        \vspace{\baselineskip} % Add some vertical space for the citation
+        \textit{Fuente: Creación propia}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.49\linewidth}
+        \includegraphics[width=\linewidth]{png/data/cluster_centers8.png}
+        \caption{Centros de 8 clusters}
+        \label{fig:cluster_centers8}
+        \vspace{\baselineskip} % Add some vertical space for the citation
+        \textit{Fuente: Creación propia}
+    \end{minipage}
+\end{figure}
+
+Para poder visualizar mejor el contexto de los datos mostramos los centros de los clústeres junto con los de las cajas delimitadoras en la misma gráfica. Esto nos permite ver si los centros de los clústeres se encuentran cerca de los centros de las bounding boxes.
+
+Resultados: 
+
+Parece que los centros de los clústeres se encuentran cerca de los centros de las bounding boxes, pero no podemos apreciarlo bien porque hay muchos centros de bounding boxes acumulados. Por este motivo sería interesante probar con un gráfico de densidad.
+\begin{figure}[H]
+    \centering
+    \begin{minipage}{0.49\linewidth}
+        \includegraphics[width=\linewidth]{png/data/boundingbox_and_clusters.png}
+        \caption{Cajas delimitadoras con 3 clusters}
+        \label{fig:boundingbox_and_clusters}
+        \vspace{\baselineskip} % Add some vertical space for the citation
+        \textit{Fuente: Creación propia}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.49\linewidth}
+        \includegraphics[width=\linewidth]{png/data/boundingbox_and_clusters8.png}
+        \caption{Cajas delimitadoras con 8 clusters}
+        \label{fig:boundingbox_and_clusters8}
+        \vspace{\baselineskip} % Add some vertical space for the citation
+        \textit{Fuente: Creación propia}
+    \end{minipage}
+\end{figure}
+%
+%\begin{figure}[H]
+%    \centering
+%    \includegraphics[width=0.8 \linewidth]{png/data/boundingbox_and_clusters.png}
+%    \caption{}
+%    \label{fig:boundingbox_and_clusters}
+%    \vspace{\baselineskip} % Add some vertical space for the citation
+%    \textit{Fuente: Creación propia}
+%\end{figure}
+%
+%\begin{figure}[H]
+%    \centering
+%    \includegraphics[width=0.8 \linewidth]{png/data/boundingbox_and_clusters8.png}
+%    \caption{}
+%    \label{fig:boundingbox_and_clusters8}
+%    \vspace{\baselineskip} % Add some vertical space for the citation
+%    \textit{Fuente: Creación propia}
+%\end{figure}
+%
+\subsubsection{Gráfico de densidad}
+El gráfico de densidad de los centros de las cajas delimitadoras es una herramienta visual importante para entender la distribución espacial de los objetos (en nuestro caso, pólipos) dentro de las imágenes del conjunto de datos. A continuación, se explica detalladamente este gráfico y su interpretación:
+
+Expectativa inicial:
+\begin{itemize}
+    \item Una suposición inicial podría ser que los centros de los pólipos (representados por los centros de las cajas delimitadoras) se localizan principalmente cerca de los bordes de las imágenes. Esto se basaría en la comprensión de que las imágenes de colonoscopias a menudo presentan pólipos en los bordes del campo de visión debido a la naturaleza tubular del colon.
+\end{itemize}
+
+Resultados observados:
+\begin{itemize}
+    \item Contrariamente a la expectativa, el gráfico de densidad muestra que los centros de las cajas delimitadoras se concentran más hacia el centro de las imágenes.
+    
+    \item Este resultado es significativo porque indica que los pólipos tienden a estar localizados en la parte central de las imágenes de colonoscopia en lugar de en los bordes, como se podría haber supuesto inicialmente.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8 \linewidth]{png/data/densityplot_boundingboxes.png}
+    \caption{Gráfico de densidad de cajas delimitadoras}
+    \label{fig:densityplot_boundingboxes}
+    \vspace{\baselineskip} % Add some vertical space for the citation
+    \textit{Fuente: Creación propia}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}{0.49\linewidth}
+        \includegraphics[width=\linewidth]{png/data/densityplot_3.png}
+        \caption{Gráfico de densidad de cajas delimitadoras con 3 clusters}
+        \label{fig:densityplot_3}
+        \vspace{\baselineskip} % Add some vertical space for the citation
+        \textit{Fuente: Creación propia}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.49\linewidth}
+        \includegraphics[width=\linewidth]{png/data/densityplot_8.png}
+        \caption{Gráfico de densidad de cajas delimitadoras con 8 clusters}
+        \label{fig:densityplot_8}
+        \vspace{\baselineskip} % Add some vertical space for the citation
+        \textit{Fuente: Creación propia}
+    \end{minipage}
+\end{figure}
+
+%\begin{figure}[H]
+%    \centering
+%    \includegraphics[width=0.8 \linewidth]{png/data/densityplot_3.png}
+%    \caption{}
+%    \label{fig:densityplot_3}
+%    \vspace{\baselineskip} % Add some vertical space for the citation
+%    \textit{Fuente: Creación propia}
+%\end{figure}
+%
+%\begin{figure}[H]
+%    \centering
+%    \includegraphics[width=0.8 \linewidth]{png/data/densityplot_8.png}
+%    \caption{}
+%    \label{fig:densityplot_8}
+%    \vspace{\baselineskip} % Add some vertical space for the citation
+%    \textit{Fuente: Creación propia}
+%\end{figure}
+
+%\section{}

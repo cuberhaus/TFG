@@ -1,0 +1,434 @@
+\chapter{Red de Segmentación}
+\section{Modelos elegidos}
+Para asegurar-nos de utilizar un buen modelo de detección de objetos, experimentaremos con los siguientes modelos explicados a continuación.
+\subsection{FastRcnn / FasterRCNN}
+Fast R-CNN es un algoritmo de detección de objetos que fue una evolución importante respecto a R-CNN (Region-based Convolutional Neural Network). Fast R-CNN mejora la eficiencia al compartir cálculos y utilizando una red neuronal convolucional (CNN) para procesar la imagen completa de una sola pasada.  En \cite{FastR-CNN}, se describe con detalle la estructura de este modelo. Su funcionamiento es el siguiente:
+
+Fast R-CNN toma como entrada una imagen completa y un conjunto de propuestas de regiones de objetos, que son rectángulos que podrían contener objetos. Estas propuestas de regiones a menudo se generan mediante un algoritmo como Selective Search.
+
+La imagen completa se pasa a través de una CNN, que genera un mapa de características convolucionales de la imagen.
+
+Para cada propuesta de región (Region of Interest o ROI), se extrae la parte correspondiente del mapa de características convolucionales. Esta extracción se realiza utilizando una operación llamada ROI Pooling, que redimensiona la porción extraída a un tamaño fijo para que pueda ser procesada de manera uniforme. Esto es importante porque las propuestas de regiones pueden tener diferentes tamaños, pero la red necesita un tamaño de entrada fijo para la clasificación.
+
+Las características fijas obtenidas después del ROI Pooling se pasan por una serie de capas totalmente conectadas. Estas capas tienen dos salidas:
+\begin{itemize}
+    \item Clasificación: para cada ROI, la red produce una distribución de probabilidad sobre las clases de objetos, incluida una clase de fondo que significa  \enquote{ningún objeto}.
+    \item Regresión de Bounding Box: Para cada ROI, la red también produce cuatro valores que son ajustes a las coordenadas de la propuesta de región. Estos ajustes se hacen para mejorar la precisión de la ubicación y el tamaño del cuadro delimitador predicho
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1 \linewidth]{png/FastRCNN.png} % Replace 'image_filename' with the actual filename of your image
+    \caption{FastRCNN}
+    \label{fig:fastrcnn}
+    \vspace{\baselineskip} % Add some vertical space for the citation
+    \textit{Fuente \cite{FastR-CNN}}
+\end{figure}
+
+\subsubsection{Faster R-CNN}
+En nuestro caso se usará Faster R-CNN, una evolución de Fast R-CNN que mejora la eficiencia en la detección de objetos al integrar la generación de propuestas de región en la red neuronal. En \cite{Ren_He_Girshick_Sun_2015} encontramos la explicación en detalle, pero las ideas principales son las siguientes:
+
+Se introduce una RPN que escanea el mapa de características de la imagen y propone regiones candidatas donde podría haber objetos. La RPN utiliza los llamados \enquote{anclajes} en cada ubicación del mapa de características para generar propuestas. Los anclajes son unas cajas delimitadoras de referencia para detectar objetos. Cada anclaje está centrado en un punto diferente de la imagen y está predefinido para cubrir varias escalas y relaciones de aspecto. Estos anclajes sirven como puntos de partida para la RPN, que ajusta sus dimensiones para proponer regiones que puedan contener objetos. La idea es que independientemente del tamaño y la forma reales de los objetos en la imagen, al menos algunos de los anclajes coincidan suficientemente bien como para que la RPN los identifique y ajuste para crear propuestas de regiones precisas.
+
+Las propuestas generadas por la RPN se pasan por una capa de ROI Pooling, al igual que en Fast R-CNN, para convertirlas en un tamaño fijo que pueda ser procesado por la red.
+
+Utilizando las características resultantes del ROI Pooling, la red realiza dos tareas: clasificar la región propuesta en una categoría de objeto y refinar la ubicación y el tamaño del cuadro delimitador a través de la regresión del cuadro delimitador.
+
+La RPN y encabezados de clasificación y regresión de cuadros delimitadores se entrenan de forma conjunta con un entrenamiento de extremo a extremo. El modelo se suele entrenar de forma alterna entre mejorar las regiones propuestas y la detección de objetos.
+
+Al integrar la generación de propuestas en la red, se consigue reducir la cantidad de propuestas en un orden de magnitud. También, al descubrir que se podían usar los mismos mapas de características tanto en la RPN y en la detección de objetos, consigue hacer uso de los recursos computacionales de forma mucho más eficiente.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8 \linewidth]{png/FasterRCNN.png} % Replace 'image_filename' with the actual filename of your image
+    \caption{FasterRCNN}
+    \label{fig:fasterrcnn}
+    \vspace{\baselineskip} % Add some vertical space for the citation
+    \textit{Fuente \cite{Ren_He_Girshick_Sun_2015}}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8 \linewidth]{png/RPN.png} % Replace 'image_filename' with the actual filename of your image
+    \caption{Region Proposal Network}
+    \label{fig:rpn}
+    \vspace{\baselineskip} % Add some vertical space for the citation
+    \textit{Fuente \cite{Ren_He_Girshick_Sun_2015}}
+\end{figure}
+
+\subsection{SSD}
+SSD o Detector Multibox de disparo único, es una técnica de detección de objetos en imágenes. Esta metodología destaca por su capacidad de realizar la detección de objetos en una sola pasada por la red, a diferencia de otras técnicas como la que hemos visto antes, FastRCNN que requieren de múltiples etapas.
+
+La arquitectura de SSD, combina una red neuronal convolucional base como por ejemplo VGG16 para la extracción de características (features), con capas convolucionales adicionales que se encargan de detectar objetos en diferentes escalas. Esta característica es importante para detectar objetos de diferentes tamaños, aprovechándose de los mapas de características a diferentes niveles de la red, de forma intuitiva los niveles superiores sirven para objetos pequeños y los niveles profundos para los objetos grandes. 
+
+Las innovaciones clave en SSD incluyen:
+
+\begin{itemize}
+    \item Pequeños filtros convolucionales para la predicción de objetos y ajustes en las ubicaciones de las cajas delimitadoras: Estos filtros permiten que SSD realice predicciones de manera más eficiente y con menos parámetros en comparación con las capas densas utilizadas en otros modelos.
+    \item Predictores separados para diferentes proporciones de aspecto de las cajas delimitadoras: SSD utiliza conjuntos específicos de filtros para manejar variadas formas y tamaños de objetos, mejorando la precisión en la detección de objetos con diferentes proporciones.
+    \item Aplicación de filtros en múltiples mapas de características para detección en varias escalas: A diferencia de modelos que usan un solo mapa de características, SSD aplica sus filtros a través de varios mapas, lo que lo permite detectar objetos de diferentes tamaños de manera más efectiva.
+\end{itemize}
+
+El método MultiBox sirve para predecir las ubicaciones de los objetos mediante cajas delimitadoras. Durante el entrenamiento, SSD utiliza un conjunto de cajas delimitadoras predeterminadas (parecidas a los anchors del RPN que hemos visto en FasterRCNN). Estas cajas son de varios tamaños y proporciones, el modelo aprende a ajustar estas cajas para coincidir con las reales en los datos de entrenamiento, así como a determinar la probabilidad de la clase del objeto.
+
+Una de las ventajas de SSD es su velocidad, ya que al ser de disparo único, es decir, solo se procesa una vez por la red, es más rápido.
+
+Los detalles de la implementación los encontramos en \cite{Liu_Anguelov_Erhan_Szegedy_Reed_Fu_Berg_2015}
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1 \linewidth]{png/SSD.png} % Replace 'image_filename' with the actual filename of your image
+    \caption{Comparación entre dos diagramas de disparo único, SSD y YOLO}
+    \label{fig:ssd}
+    \vspace{\baselineskip} % Add some vertical space for the citation
+    \textit{Fuente \cite{Liu_Anguelov_Erhan_Szegedy_Reed_Fu_Berg_2015}}
+\end{figure}
+
+\subsection{RetinaNet / Detectron}
+RetinaNet es una arquitectura de deep learning diseñada para la detección de objetos. Se introdujo por la Facebook AI Research y se conoce por ser efectiva a la hora de detectar objetos a través de un gran rango de escalas y bajo condiciones variadas. En \cite{Lin_Goyal_Girshick_He_Dollár_2017}, podemos encontrar los detalles de la implementación. A continuación explicaremos el modelo:
+
+El componente clave de esta red es su función de perdida Focal. Esta está diseñada para abordar el problema del desequilibrio de clases, común en la detección de objetos donde la mayoría de las cajas ancla son fondo y solo unas pocas son realmente objetos.
+
+La pérdida Focal escala dinámicamente la contribución de la pérdida de cada caja ancla basándose en qué tan bien el modelo predice su clase. Si una ancla se clasifica correctamente con alta confianza, su pérdida se reduce. Esto ayuda al modelo a enfocarse más en ejemplos difíciles y mal clasificados.
+
+RetinaNet también hace uso de la red piramidal de características (FPN), la utiliza para detectar objetos eficientemente en múltiples escalas.
+La FPN se construye sobre una CNN base como por ejemplo ResNet. Crea una pirámide de mapas de características en múltiples escalas, permitiendo que la red detecte objetos de varios tamaños. La pirámide involucra conexiones tanto descendentes como laterales, lo que permite a la red combinar características de baja resolución, semánticamente fuertes, con características de alta resolución, semánticamente débiles.
+
+Similar a otros detectores como SSD, RetinaNet utiliza cajas ancla de diferentes tamaños y proporciones para detectar objetos.
+Aplica estas anclas a cada nivel de la pirámide de características, permitiéndole capturar objetos de diferentes tamaños.
+
+\subsubsection{Funcionamiento del modelo}
+
+Una imagen se introduce en la red, que pasa primero por una CNN base (como ResNet) para extraer los mapas de características.
+Estos mapas de características se procesan a través de la FPN para crear una rica pirámide de características multi-escala.
+Luego pasa a través de una sub-red de detección. La red tiene dos subredes: una para clasificar objetos dentro de las cajas ancla y otra para ajustar las cajas delimitadoras (regresión).
+La sub-red de clasificación predice la probabilidad de que un objeto esté presente en cada caja ancla, mientras que la sub-red de regresión refina las coordenadas de las cajas ancla.
+
+Durante el entrenamiento, se aplica la función de Pérdida Focal para guiar al modelo a concentrarse en ejemplos difíciles.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1 \linewidth]{png/RetinaNet.png} % Replace 'image_filename' with the actual filename of your image
+    \caption{Diagrama de la arquitectura de RetinaNet}
+    \label{fig:retinanet}
+    \vspace{\baselineskip} % Add some vertical space for the citation
+    \textit{Fuente \cite{Lin_Goyal_Girshick_He_Dollár_2017}}
+\end{figure}
+
+\subsubsection{Ventajas}
+Es efectiva en objetos pequeños gracias a la FPN. RetinaNet es considerablemente efectiva en detectar objetos pequeños, algo que es un desafío para muchas tareas de la detección de objetos.
+Equilibrio del desequilibrio de clases: La función de Pérdida Focal ayuda a equilibrar el proceso de aprendizaje, previniendo que un número abrumador de negativos fáciles domine el entrenamiento de la red.
+Alto rendimiento: se ha demostrado que RetinaNet logra alta precisión y eficiencia, haciéndolo adecuado para varias aplicaciones, desde monitoreo de tráfico hasta vigilancia en tiempo real.
+
+
+%\section{Elección de las métricas}
+
+\section{Métricas de evaluación}
+En este apartado se van a introducir las métricas que se han considerado adecuadas para determinar el rendimiento de los modelos
+\begin{itemize}
+    \item \textbf{Precisión:} Es la proporción de verdaderos positivos(TP) frente a todos los casos clasificados como positivos. Es una forma de medir como de exactas son las predicciones positivas del modelo. $Precision = \frac{TP}{TP+FP}$ FP es el número de falsos positivos.
+    \item \textbf{Recall:} se conoce también como Sensibilidad, es la proporción de verdaderos positivos entre los que son realmente positivos. $Recall = \frac{TP}{TP+FN}$
+    \item \textbf{F1 score:} Esta medida tiene en cuenta tanto la precisión como el recall e intenta equilibrar ambas métricas, lo hace a través de la media armónica de la precisión y el recall. Es una métrica útil cuando la distribución de clases es desigual. $F1 = 2 \times \frac{Precision \times Recall}{Precison + Recall}$
+    \item \textbf{Average Precision (AP):} esta métrica resume la curva de precisión-recall, que es una gráfica que muestra la precisión del modelo en función del recall para diferentes thresholds. $AP = \sum_n (R_n - R_{n-1})P_n$ Donde $P_n$ y $R_n$ son la precisión y el recall con umbral n.
+    \item \textbf{Intersection over Union (IoU):} Esta métrica se utiliza para medir la solapación entre las cajas englobantes predecidas y las reales.
+    %\item Mean Average Precision (mAP): En esta fórmula calculamos 
+\end{itemize}
+%Utilizaremos el ajuste fino con Mask-RCNN en un conjunto de datos llamado COCO.
+%
+%Pasos:
+%\begin{itemize}
+%    \item Utilizar Mask-RCNN
+%    \item Descargar pesos de una red preentrenada como COCO
+%    \item Congelar los pesos de todo en la red
+%    \item Reemplazar la última capa con...
+%\end{itemize}
+%
+\newtheorem{theorem}{Theorem}
+
+\section{Optimización de hiperparámetros}
+
+En el aprendizaje automático, los hiperparámetros son parámetros cuyos valores se establecen antes de iniciar el proceso de entrenamiento. A diferencia de los parámetros del modelo, que se aprenden durante el entrenamiento, los hiperparámetros se utilizan para controlar el proceso de aprendizaje y pueden tener un impacto significativo en el rendimiento del modelo.
+
+\subsection{¿Qué es Optuna?}
+
+Optuna es un framework de optimización de hiperparámetros diseñado para ser ligero y versátil. Permite automatizar la búsqueda de los mejores hiperparámetros para tu modelo.
+Optuna es especialmente potente debido a su capacidad para realizar una búsqueda eficiente utilizando métodos basados en el historial de pruebas anteriores.
+
+Se debe definir una función objetivo, en nuestro caso es objective(trial): esta función es el núcleo de la optimización y se invoca en cada prueba (trial) de Optuna.
+Dentro de esta función, se definen los hiperparámetros a optimizar, como la tasa de aprendizaje ('lr'), tamaño del lote ('batch size') y el decay del peso ('weight decay').
+La función regresa una métrica de rendimiento (como el F1 score o mean IOU) que Optuna intentará maximizar o minimizar.
+
+
+Optuna utiliza algoritmos inteligentes para seleccionar la próxima combinación de hiperparámetros basándose en los resultados anteriores.
+
+Después de completar todas las pruebas, Optuna proporciona la mejor configuración de hiperparámetros encontrada.
+Estos hiperparámetros son los usados en la configuración final.
+
+La optimización de hiperparámetros juega un papel crucial en el desarrollo de modelos de aprendizaje automático eficientes. La elección correcta de hiperparámetros puede significar la diferencia entre un modelo mediocre y uno altamente preciso. 
+
+Se llevó a cabo un estudio con Optuna limitado a 5 pruebas. El objetivo era explorar un espacio de hiperparámetros definido y encontrar la configuración óptima dentro de este espacio limitado. 
+
+En el script que utiliza Optuna, la definición del espacio de hiperparámetros es un paso fundamental. Aquí es donde se especifican los rangos y los tipos de hiperparámetros que Optuna explorará durante el proceso de optimización. Veamos cómo se define cada hiperparámetro:
+\begin{itemize}
+    \item \textbf{Tasa de aprendizaje}: Se define la tasa de aprendizaje como un valor flotante en una escala logarítmica entre 1e-5 y 1e-1. La escala logarítmica es útil cuando no estamos seguros del orden de magnitud que la tasa de aprendizaje debe tener.
+    \item \textbf{Tamaño del lote}: Aquí, el tamaño del lote se selecciona de un conjunto de valores categóricos. En este caso, los posibles tamaños del lote son 2,4 y 8. Se nota que un tamaño de 16 puede y seguramente causará problemas, esto es debido a una limitación encontrada durante la fase de pruebas. Esto es debido a que la memoria de la tarjeta gráfica no es suficientemente grande como para soportar las cargas de un tamaño de lote 16, la tarjeta gráfica utilizada ronda los 12 GB de memoria.
+    \item \textbf{Decay de peso}: Similar a la tasa de aprendizaje, el decay de peso se busca en una escala logarítmica, lo que permite explorar un amplio rango de valores.
+    \item \textbf{Número de épocas}: Este hiperparámetro se define como un entero entre 1 y 5. Se añade como comentario la posibilidad de aumentar el número de épocas en el futuro cuando haya más tiempo disponible para experimentar, esto es igualmente cierto para el número de pruebas o 'trials'.
+\end{itemize}
+
+Los resultados fueron los siguientes:
+
+\begin{itemize}
+    \item \textbf{Número de pruebas:} 5
+    \item \textbf{Mejores hiperparámetros encontrados:}
+    \begin{itemize}
+        \item \textbf{Tasa de Aprendizaje} (lr): 0.030835981129087326
+        \item \textbf{Tamaño del Lote} (batch size): 2
+        \item \textbf{Decay de Peso} (weight decay): 0.0001317937713104395
+        \item \textbf{Número de Épocas} (num epochs): 2
+    \end{itemize}
+\end{itemize}
+
+Discusión de los resultados:
+
+\begin{itemize}
+    \item \textbf{Tasa de Aprendizaje:} Un valor relativamente mayor, lo que sugiere que el modelo se beneficia de pasos de aprendizaje más grandes en el espacio de parámetros
+    \item \textbf{Tamaño del lote:} Un tamaño pequeño, lo que podría indicar que el modelo responde mejor a actualizaciones de parámetros más frecuentes.
+    \item \textbf{Decay de peso:} Un valor muy bajo, lo que sugiere que una regularización menos estricta es preferible para este conjunto de datos.
+    \item \textbf{Número de épocas:} Se prefieren menos épocas, lo que puede ser indicación de que el modelo aprende las características esenciales del conjunto de datos rápidamente
+\end{itemize}
+
+\subsection{RayTune}
+Después de discutir Optuna, que ofrece un enfoque eficiente y flexible para la optimización de hiperparámetros, resulta relevante explorar cómo otras herramientas pueden complementar o mejorar este proceso. Aquí es donde entra en juego Ray Tune, una biblioteca que no solo se centra en la optimización de hiperparámetros, sino también en la escalabilidad y la distribución del proceso de entrenamiento.
+
+Ray Tune se distingue por su capacidad para escalar y distribuir la optimización de hiperparámetros en múltiples núcleos o incluso en clústeres. Este enfoque es particularmente beneficioso cuando se trabaja con grandes conjuntos de datos o modelos complejos que requieren una cantidad sustancial de recursos computacionales.
+
+Razones para utilizar Ray Tune:
+\begin{itemize}
+    \item \textbf{Escalabilidad:} Ray Tune brinda la capacidad de escalar el proceso de la búsqueda eficiente de hiperparámetros a través de múltiples GPUs o incluso en clústeres, lo que es crucial para experimentos a gran escala.
+    \item \textbf{Distribución del proceso de entrenamiento:}  Ray Tune permite distribuir el proceso de entrenamiento de los modelos, lo cual es una ventaja significativa cuando se manejan arquitecturas de modelos grandes.
+    \item \textbf{Integración con diferentes frameworks y herramientas:} Ray tune se integra de manera efectiva con una variedad de frameworks de aprendizaje automático y librerías de optimización, incluyendo la propia Optuna, lo que permite una mayor flexibilidad y robustez en el proceso de optimización.
+    \item \textbf{Evaluación comparativa:} Utilizar tanto Optuna como Ray Tune proporciona una base sólida para la evaluación comparativa. Se puede comparar los resultados obtenidos con cada herramienta.
+    \item \textbf{Funcionalidades avanzadas:} Ray Tune ofrece funcionalidades avanzadas como la detención temprana (early stopping y los scheduleres inteligentes (como ASHAScheduler) que pueden mejorar la eficiencia de la optimización
+\end{itemize}
+
+Para los propósitos de este TFG se ha implementado una versión similar del código de Optuna, pero utilizando el framework de Ray Tune, desafortunadamente no se ha podido probar en múltiples GPUs, ya que no he recibido la cuenta del BSC para entrenar los modelos.
+
+
+\section{Automatización}
+
+La automatización en el aprendizaje automático desempeña un papel fundamental en la mejora de la eficiencia y la consistencia de los procesos de entrenamiento y evaluación de modelos. Permite al investigador y científico de datos centrarse en aspectos más analíticos del proyecto, mientras que las tareas repetitivas y susceptibles a errores humanos se manejan de manera sistemática.
+
+\subsection{Proceso automatizado de evaluación de modelos}
+En el proyecto se ha implementado un proceso de automatización para evaluar una serie de modelos de aprendizaje automático. Este proceso incluye la ejecución de scripts de evaluación para cada modelo entrenado, el cálculo de métricas de rendimiento y la consolidación de estos resultados en un archivo CSV. Esta metodología asegura que cada modelo se evalúe bajo los mismos criterios y en un entorno controlado, garantizando así la fiabilidad de los resultados.
+
+Pasos:
+\begin{itemize}
+    \item \textbf{Preparación de Datos y Modelos:}
+    \begin{itemize}
+        \item Los modelos entrenados se almacenan en un directorio específico, listos para ser evaluados.
+        \item Los conjuntos de datos de prueba se preparan de antemano para garantizar la consistencia en todas las evaluaciones.
+    \end{itemize}
+    
+    \item \textbf{Ejecución Automatizada de Evaluaciones:}
+    \begin{itemize}
+        \item Un script recorre todos los archivos de modelo en el directorio especificado.
+        \item Para cada modelo, se calculan métricas de rendimiento utilizando el conjunto de datos de prueba.
+    \end{itemize}
+    
+    \item \textbf{Recopilación y Registro de resultados:}
+    \begin{itemize}
+        \item Las métricas de rendimiento se recopilan y registran sistemáticamente para cada modelo.
+        \item Los resultados se adjuntan en un archivo CSV, proporcionando un registro estructurado y fácil de analizar.
+    \end{itemize}
+    
+    \item \textbf{Generación de Archivos:}
+    \begin{itemize}
+        \item El archivo CSV incluye detalles como el nombre del modelo, las métricas de rendimiento y posiblemente hiperparámetros utilizados.
+        \item Este archivo sirve como un resumen integral del rendimiento de todos los modelos evaluados.
+        \item El archivo se va actualizando con cada evaluación de un modelo, para evitar perder todos los datos en caso de interrupción.
+    \end{itemize}
+\end{itemize}
+
+
+\section{Prueba y Visualización de modelos}
+
+La prueba y visualización de modelos son etapas importantes, ya que permiten verificar el rendimiento del modelo en datos no vistos y además ofrecen una comprensión intuitiva de cómo el modelo interpreta y procesa los datos. Este proceso es esencial para asegurar que el modelo funcione según lo esperado antes de su despliegue o uso práctico.
+
+El script 'test model' realiza una serie de pasos para probar y visualizar el rendimiento de un modelo entrenado previamente.
+
+\begin{itemize}
+    \item \textbf{Carga del modelo:} El modelo previamente entrenado se carga desde un archivo, asegurando que se utilicen los pesos y la configuración exacta que se entrenaron
+    \item \textbf{Preparación del conjunto de datos:} se prepara el conjunto de datos de prueba que consta de datos no utilizados durante el entrenamiento, para evaluar cómo el modelo generaliza a nuevos ejemplos.
+    \item \textbf{Ejecución del Modelo y recolección de Resultados:} 
+    \begin{itemize}
+        \item El modelo se ejecuta en el conjunto de datos de prueba.
+        \item Se recolectan las predicciones del modelo.
+    \end{itemize}
+    \item \textbf{Visualización de resultados:}
+    \begin{itemize}
+        \item Se utilizan herramientas de visualización para mostrar cómo el modelo ha interpretado los datos de prueba.
+        \item Se visualizan las imágenes de las cajas delimitadoras predichas con sus etiquetas de clasificación y también se muestran las cajas delimitadoras reales, así podemos inspeccionar visualmente si el modelo está funcionando correctamente.
+    \end{itemize}
+\end{itemize}
+
+Esta evaluación es esencial para asegurar la fiabilidad y la eficacia del modelo en aplicaciones del mundo real. Además, proporciona insights valiosos sobre cómo el modelo podría ser mejorado.
+
+\section{Preparación del dataset}
+\subsection{Carga del dataset}
+Un conjunto de datos personalizado en aprendizaje automático es una colección de datos que ha sido preparada específicamente para un caso de uso particular. En muchos casos, los datos disponibles no se ajustan directamente a los formatos requeridos por las bibliotecas de aprendizaje automático estándar, por lo que es necesario desarrollar un script personalizado que pueda procesar y presentar estos datos de una forma utilizable para el modelo.
+
+Los componentes del script para cargar los datos del dataset son los siguientes:
+\begin{itemize}
+    \item \textbf{Clase CustomDataset:} esta clase hereda de Dataset en pytorch. En esta clase se define como se cargan, almacenan y acceden a los datos.
+    \item \textbf{Inicialización y preparación de datos:} En el método init se define la estructura del conjunto de datos, incluyendo las rutas a las imágenes, las anotaciones y cualquier transformación de datos que deba aplicarse a las imágenes.
+    \item \textbf{Método len:} Este método devuelve el número total de elementos en el conjunto de datos
+    \item \textbf{Método get item:}
+    \begin{itemize}
+        \item Este método es crucial, ya que define cómo se accede a cada elemento del conjunto de datos.
+        \item Carga cada imagen y sus anotaciones correspondientes. Si se han definido transformaciones se aplican aquí
+        \item Las anotaciones, que pueden incluir cajas delimitadoras para las tareas de detección de objetos, también se procesan en este método.
+    \end{itemize}
+    \item \textbf{Función de anotación:} Una función auxiliar parse annotation que se utiliza para leer archivos de anotación de un archivo txt y extraer la información relevante sobre las cajas delimitadoras de los pólipos.
+    \item \textbf{Colección de Rutas de imágenes y Anotaciones:} Se implementa una lógica para recopilar las rutas a las imágenes y sus anotaciones correspondientes, asegurando que cada imagen se empareje correctamente con su anotación.
+\end{itemize}
+
+Esta implementación muestra como se pueden manejar datos que no se ajustan a los formatos estándar.
+
+\section{Entrenamiento de los modelos}
+
+%El script model utils es esencialmente una colección de funciones y clases que ayudan en el entrenamiento, evaluación, carga y guardado de modelos de aprendizaje automático. Este script se utiliza para centralizar y reutilizar lógica que es fundamental para varias partes del proyecto.
+
+
+
+En el contexto de la detección de objetos en imágenes, el entrenamiento de modelos es un paso fundamental para lograr una alta precisión y eficacia. El script model utils.py encapsula la lógica necesaria para el entrenamiento de modelos de aprendizaje profundo, específicamente para la tarea de detección de objetos. Este módulo es crucial, ya que define y gestiona los aspectos más significativos del proceso de entrenamiento, incluyendo la preparación de datos, configuración del modelo y la optimización de los parámetros.
+
+\subsection{Configuración del modelo}
+
+El script proporciona una función get model para configurar el modelo deseado. Esta función es versátil y puede adaptarse para configurar diferentes arquitecturas de modelos como Faster R-CNN, SSD y RetinaNet. Dependiendo del modelo seleccionado, la función ajusta automáticamente la arquitectura, por ejemplo, cambiando el número de clases en el clasificador final del modelo.
+
+\begin{itemize}
+    \item \textbf{Propósito y Funcionalidad General:} get model sirve como una fábrica de modelos, donde se configuran y se devuelven instancias de diferentes modelos de detección de objetos según los requisitos del usuario. La función está diseñada para manejar múltiples arquitecturas como Faster R-CNN, SSD y RetinaNet. Esto permite seleccionar y experimentar con diferentes modelos sin la necesidad de escribir código específico para cada uno.
+    \item \textbf{Parámetros y configuración:} La función acepta principalmente dos parámetros model name y num clases. El model name determina la arquitectura del modelo a utilizar, mientras que num clases especifica el número de clases que el modelo debe predecir, incluyendo la clase de fondo.
+    \item \textbf{Implementación para diferentes arquitecturas:} 
+    \begin{itemize}
+        \item \textbf{Faster R-CNN:} Cuando se selecciona Faster R-CNN, la función carga un modelo preentrenado utilizando pesos estándar y luego modifica la cabeza del clasificador para adaptarlo al número específico de clases del conjunto de datos. Esto se hace cambiando el número de características de entrada y salida en el predictor de cajas del modelo.
+        \item \textbf{SSD (Single Shot MultiBox Detector):} En el caso de SSD, se realiza un proceso similar. La función ajusta la arquitectura para manejar el número deseado de clases. Se hace especial énfasis en ajustar la cabeza de clasificación del modelo.
+        \item \textbf{RetinaNet:} Para RetinaNet, se sigue un enfoque similar al de Faster R-CNN y SSD, adaptando la red para el conteo de clases deseado. Aquí también se manejan configuraciones específicas relacionadas con los anclajes y la capa de clasificación.
+    \end{itemize}
+    
+    \item \textbf{Flexibilidad y adaptabilidad:} La mayor ventaja de la función get model radica en su capacidad para adaptarse a diferentes necesidades y escenarios. Al proporcionar un punto de acceso unificado para varias arquitecturas de modelos, simplifica el proceso de experimentación con diferentes modelos. Esto es particularmente valioso en la investigación y el desarrollo de aplicaciones de detección de objetos, donde la selección del modelo adecuado es crucial para el rendimiento general.
+\end{itemize}
+
+\subsection{Entrenamiento}
+
+El proceso de entrenamiento se maneja mediante la función train model. Esta función toma el conjunto de datos de entrenamiento, los parámetros de entrenamiento (como la tasa de aprendizaje, tamaño del lote y peso de la regularización), y ejecuta un bucle de entrenamiento para el número especificado de épocas. Dentro de este bucle, se realiza la propagación hacia adelante y la retropropagación para actualizar los pesos del modelo. Además, se implementa un esquema de validación para evaluar el rendimiento del modelo en un conjunto de datos de validación separado. Este paso es crucial para evitar el sobreajuste y garantizar que el modelo generalice bien a nuevos datos.
+
+A continuación se analiza en detalle cada componente de esta función.
+\begin{itemize}
+    \item \textbf{Estructura y parámetros:} La función train model toma varios argumentos importantes
+    \begin{itemize}
+        \item \textbf{train dataset:} Conjunto de datos de entrenamiento
+        \item \textbf{param:}  Diccionario que contiene hiperparámetros como tasa de aprendizaje tamaño del lote, y peso de la regularización.
+        \item \textbf{num epochs:}  Número de épocas para entrenar el modelo
+        \item \textbf{device:}  Dispositivo de cálculo (CPU o GPU)
+        \item \textbf{model:}  indicador del modelo a entrenar, por ejemplo 'FasterRCNN'
+        \item \textbf{debug:}  Modo de depuración para controlar aspectos como la verbosidad
+    \end{itemize}
+    \item \textbf{División del conjunto de datos y preparación del DataLoader:} La función comienza dividiendo el conjunto de datos de entrenamiento en subconjuntos de entrenamiento y validación. Luego, crea un 'DataLoader' para ambos conjuntos, lo que facilita la iteración eficiente y la carga de lotes de datos durante el entrenamiento y la validación.
+    \item \textbf{Configuración del Modelo y Optimizador:} train model configura el modelo llamando a get model, pasando el nombre del modelo y el número de clases. Luego, inicializa el optimizador (SGD, Stochastic Gradient Descent) con los parámetros del modelo y los hiperparámetros definidos.
+    \item \textbf{Bucle de Entrenamiento:} El entrenamiento se realiza a través de un bucle que itera por el número especificado de épocas. Cada época consiste en: 
+    \begin{itemize}
+        \item \textbf{Entrenamiento:} Para cada lote en el train loader, realiza la propagación hacia adelante y la retropropagación. Esto implica calcular las pérdidas y actualizar los pesos del modelo.
+        \item \textbf{Validación:} Después de cada época, evalúa el rendimiento del modelo en el conjunto de validación. Esto ayuda a monitorear la generalización del modelo y ajustar si es necesario (por ejemplo, para evitar el sobreajuste).
+    \end{itemize}
+    \item \textbf{Evaluación y Guardado del modelo:} Durante el entrenamiento, train model también evalúa el modelo utilizando la métrica especificada. Si el modelo alcanza un rendimiento óptimo en esta métrica, se guarda el estado del modelo actual. Esto asegura que se preserve la mejor versión del modelo durante el proceso de entrenamiento.
+    \item \textbf{Ajuste de la Tasa de aprendizaje:} el script emplea un programador de tasa de aprendizaje lr scheduler para ajustar dinámicamente la tasa de aprendizaje durante el entrenamiento. Esto puede mejorar la convergencia del modelo y prevenir problemas como el estancamiento en mínimos locales.
+    \item \textbf{Manejo de debug:} El modo de depuración, si se activa, puede proporcionar salidas verbosas que incluyen información detallada sobre el proceso de entrenamiento. Esto es útil para el diagnóstico y la optimización del proceso de entrenamiento.
+\end{itemize}
+
+
+\subsection{Validación}
+La función 'coco evaluate' se utiliza para evaluar las predicciones de un modelo de aprendizaje profundo utilizando el formato y métricas de COCO (Common Objects In Context), un estándar en la evaluación de modelos de visión por computadora.
+
+(La iteración previa a esta función utilizaba algoritmos propios que no daban resultados tan buenos como los de esta librería, por lo que se decidió adaptar el dataset para usar la librería en cuestión.)
+
+Funcionamiento:
+
+\begin{itemize}
+    \item La función toma como entrada un 'model' un cargador de datos 'val loader' y un 'device' donde realizar los cálculos.
+    \item Inicialización:
+    \begin{itemize}
+        \item Se pone el modelo en modo de evaluación
+        \item Se preparan estructuras de datos para almacenar la información del conjunto de datos COCO, incluyendo imágenes, anotaciones y categorías
+    \end{itemize}
+    \item Se definen las categorías de los objetos a detectar en nuestro caso 'pólipos'.
+    \item Procesamiento de imágenes y generación de predicciones:
+    \begin{itemize}
+        \item La función itera sobre cada lote de imágenes dado por 'val loader'
+        \item Cada imagen se procesa con el modelo para obtener predicciones.
+        \item Se extrae información relevante de cada imagen como su identificador, dimensiones y nombre de archivo.
+    \end{itemize}
+    \item Conversión a COCO: Las predicciones y las 'ground truths' se convierten a formato COCO. Para pasar a este formato hay que incluir identificadores de imagen, coordenadas de las cajas delimitadoras y los 'scores'
+    \item Carga y evaluación:
+    \begin{itemize}
+        \item Se carga la información de las predicciones y de las ground truth en objetos COCO. También se inicializa un objeto COCOeval para evaluar, y se especifica que se evaluarán cuadros delimitadores 'bbox' (hay opción de evaluar segmentaciones)
+        \item La función ejecuta el proceso de evaluación que calcula, entre otras cosas métricas como la Precisión y el Recall a diferentes umbrales de IoU (intersection over Union).
+    \end{itemize}
+    \item Finalmente, CocoEval acumula y devuelve los resultados de la evaluación.
+\end{itemize}
+
+
+
+%\subsubsection{Parseo de los nombres de los modelos}
+
+% Escribir cuando funcione correctamente con coco_evaluation
+
+\subsection{Manejo personalizado de batches}
+En tareas de detección de objetos, cada muestra de entrenamiento consiste generalmente en una imagen y sus correspondientes anotaciones (las bounding boxes). Sin embargo, cada imagen puede tener un número variable de objetos, lo que implica que el tamaño de las anotaciones puede variar significativamente entre las muestras. Esto representa un desafío al formar lotes (batches) de muestras para el entrenamiento, ya que los lotes deben tener dimensiones consistentes.
+
+La función collate fn en PyTorch es una herramienta esencial para abordar este desafío. Su propósito es definir cómo se deben agrupar múltiples muestras para formar un lote, permitiendo un manejo eficiente de datos con dimensiones variables.
+
+\begin{itemize}
+    \item Entrada: La función recibe como entrada 'batch', que es una lista de tuplas, donde cada tupla contiene una imagen y sus correspondientes (targets)
+    \item Desempaquetado de datos: utiliza la función zip(*batch) para desempaquetar el lote. Esto separa las imágenes y los targets en dos listas distintas.
+    \item Procesamiento de Imágenes: Las imágenes se procesan con torch.stack(images, dim=0), que apila las imágenes a lo largo de una nueva dimensión para formar un tensor 4D. Esto es necesario porque las imágenes generalmente tienen la misma dimensión y se pueden apilar juntas de manera efectiva.
+    \item Procesamiento de Targets: Los targets no se modifican ni se apilan, ya que los modelos de detección de objetos como Faster R-CNN en PyTorch están diseñados para manejar targets de tamaño variable. Por lo tanto, los targets se devuelven como una lista de diccionarios, donde cada diccionario contiene las anotaciones de una imagen en particular.
+\end{itemize}
+
+Para ilustrar cómo se transforma el valor de images antes y después de aplicar torch.stack(images, dim=0) conssideremos un ejemplo concreto:
+Supongamos que estamos trabajando con un lote de imágenes en un modelo de detección de objetos, y cada imagen tiene un tamaño de 224 x 224 píxeles y 3 canales de color (RGB)
+
+[[3,224,224], [3,224,224], [3,224,224], [3,224,224]] Cada elemento de esta lista representa un tensor que representa una imagen individual. La forma del tensor resultante sería [4, 3, 224, 224]. Donde el primer número representa la cantidad de imágenes en el lote, seguido de los canales de color y las dimensiones espaciales.
+
+Este tensor 4D es más conveniente para procesar en un modelo de aprendizaje profundo, ya que los modelos suelen esperar lotes de imágenes como entrada, no imágenes individuales.
+
+\subsection{Carga y Guardado de los modelos}
+La gestión eficiente de los modelos entrenados es crucial en proyectos de aprendizaje proundo. Las funciones 'save model with hyperparams' y  'load model with hyperparams' desempeñan un papel fundamental en este proceso, manejando respectivamente el guardado y la carga de los modelos junto con sus hiperparámetros.
+
+Función 'save model with hyperparams' 
+
+Esta función se encarga de guardar no solo el estado de un modelo entrenado sino también los hiperparámetros utilizados durante su entrenamiento.
+
+Funcionalidad:
+\begin{itemize}
+    \item \textbf{Guardado del estado del modelo:} Guarda los pesos del modelo en un archivo, utilizando la función torch.save.
+    \item \textbf{Incorporación de hiperparámetros:} Junto con el modelo, guarda los hiperparámetros que se utilizaron en su entrenamiento. Esto se logra incorporando estos detalles en el nombre del archivo.
+    \item \textbf{Registro de métricas de entrenamiento:} La función también permite guardar métricas adicionales como las pérdidas por época y por lote, lo cual es útil para análisis posteriores.
+\end{itemize}
+
+
+Función 'load model with hyperparams'
+
+Esta función complementa a 'save model with hyperparams' al facilitar la carga de modelos previamente guardados, asegurando que se recuperen los pesos del modelo como los detalles de los hiperparámetros utilizados.
+
+Funcionalidad:
+\begin{itemize}
+    \item \textbf{Carga del estado del modelo:} Recupera los pesos del modelo guardados, utilizando la función torch.load.
+    \item \textbf{Recuperación de hiperparámetros:} La función está diseñada para leer el nombre del archivo del modelo, que contiene los hiperparámetros utilizados, permitiendo una fácil referencia a la configuración con la que fue entrenado el modelo.
+    \item \textbf{Flexibilidad en la gestión de modelos:} Facilita la experimentación y comparación entre diferentes modelos y configuraciones, ya que los hiperparámetros asociados con cada modelo se conservan y pueden ser fácilmente referenciados.
+\end{itemize}
+
+El uso conjunto de ambas funciones ofrece un sistema robusto para el manejo de modelos de aprendizaje profundo. Esta metodología asegura que los modelos no se traten como entidades aisladas, sino como parte de un experimento más amplio que incluye su configuración de entrenamiento. Esta práctica es esencial para la reproducibilidad y la interpretación efectiva de los resultados en proyectos de aprendizaje automático.
+

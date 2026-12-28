@@ -220,6 +220,8 @@ TFG/
 │   ├── data/                            # Dataset root (not tracked in git)
 │   ├── out/                             # Outputs: saved models, losses, predictions
 │   └── requirements.txt                 # Python dependencies (ML-specific)
+├── docs/
+│   └── thesis/                          # LaTeX thesis source, main.pdf, diagrams, and tables (formerly cuberhaus/TFG_DOC)
 └── README.md
 ```
 

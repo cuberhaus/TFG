@@ -1,0 +1,107 @@
+\chapter{Análisis y Resultados Experimentales}
+
+\section{Detección}
+
+Usando la función 'test model.py' podemos seleccionar el modelo que queremos probar y generar predicciones sobre datos nunca vistos por el modelo durante el entrenamiento, en las siguientes imágenes podemos ver dos imágenes a modo de ejemplo de las predicciones que ha hecho el modelo. Las cajas delimitadoras verdes representan las señaladas por profesionales médicos como pólipos, las cajas delimitadoras rojas representan las predicciones del modelo.
+\begin{figure}[H]
+    \centering
+    \begin{minipage}{0.45\linewidth}
+        \includegraphics[width=\linewidth]{png/polyp_test.jpg}
+        \caption{Detección de pólipos en colonoscopia}
+        \label{fig:polyp_test}
+        \textit{Fuente: Creación propia}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.45\linewidth}
+        \includegraphics[width=\linewidth]{png/polyp_test2.jpg}
+        \caption{Detección de pólipos en colonoscopia}
+        \label{fig:polyp_test2}
+        \textit{Fuente: Creación propia}
+    \end{minipage}
+\end{figure}
+
+Como se puede ver, el modelo tiene margen de mejora, pero claramente se ve que ha aprendido algo y realmente no hace predicciones de forma aleatoria.
+
+
+\begin{landscape}
+
+    Las siguientes tablas son las métricas de evaluación obtenidas utilizando FasterRCNN con la librería pycocotools: \\
+    
+    \csvautotabular[separator=semicolon]{tsv/split_1.csv} \\
+    
+    
+    \csvautotabular[separator=semicolon]{tsv/split_2.csv} \\
+    
+    \csvautotabular[separator=semicolon]{tsv/split_3.csv} \\
+    
+    \csvautotabular[separator=semicolon]{tsv/split_4.csv} \\
+    
+    \csvautotabular[separator=semicolon]{tsv/split_5.csv} \\
+    
+    \csvautotabular[separator=semicolon]{tsv/split_6.csv} \\
+    
+\end{landscape}
+
+
+Evaluación de la precisión del Modelo: Las columnas AP 50 95 all, AP 50 all, AP 75 all, AP 50 95 small, AP 50 95 medium, y AP 50 95 large se refieren a la precisión promedio (AP) del modelo en diferentes umbrales. Por ejemplo, AP 50 95 all se refiere a una medida de precisión promedio en todos los tamaños de objetos, para umbrales IoU (intersection overe Union) desde 0.50 hasta 0.95. Un valor más alto en estas métricas indica un mejor rendimiento en la detección.
+
+Evaluación del Recall del Modelo: Las columnas que empiezan con AR muestran el recall promedio del modelo. Estos valores indican qué tan bien el modelo es capaz de detectar todos los objetos relevantes.
+
+Rendimiento en diferentes tamaños de objetos: Las métricas específicas para small, medium y large indican cómo se desempeña en la detección de objetos de diferentes tamaños.
+
+Las métricas más relevantes para evaluar el rendimiento general del modelo son:
+\begin{itemize}
+    \item AP 50 95 all: que es una métrica general que combina diferentes niveles de IoU (Intersection over Union) desde 0.50 hasta 0.95 para todos los tamaños de objetos.
+    \item AR 50 95 all maxDets 100: que es una medida de qué tan bien el modelo detecta los objetos relevantes con un máximo de 100 detecciones.
+\end{itemize}
+
+Para escoger los mejores hiperparámetros se ha decidido por calcular el f score (el promedio armónico de precisión y recall) utilizando las dos métricas anteriores.\\
+\csvautotabular[separator=semicolon]{tsv/f_score.csv} \\
+ 
+Como podemos ver, el mejor modelo es el quinto con los siguientes hiperparámetros:
+\begin{itemize}
+    \item Batch 4
+    \item LR 0,0053
+    \item Weight decay 2e-05
+    \item Num epochs 3 
+    \item epoch 2 
+    \item F1 score 0,1158
+\end{itemize}   
+
+Con la información recopilada podemos deducir algunas conclusiones:
+
+\begin{itemize}
+    \item Parece ser que el modelo podría estar teniendo dificultades para detectar objetos con la precisión deseada, especialmente los objetos más grandes.
+    \item Los valores bajos de AP y AR sugieren que podría ser necesario un ajuste adicional de hiperparámetros, un entrenamiento más prolongado (más épocas), o que el modelo podría beneficiarse de un conjunto de datos de entrenamiento más amplio o mejor anotado.
+    \item La variación en los hiperparámetros muestra que el rendimiento del modelo es sensible a estos cambios, lo cual es típico en el aprendizaje profundo
+\end{itemize}
+
+A primera vista parecería que detecta bastante bien los pólipos, pero viendo las puntuaciones vemos que hay bastante margen de mejora. Sin embargo, si inspeccionamos los archivos intermedios de las predicciones, podemos ver que el 'score' de las predicciones es considerablemente bajo, es decir, el modelo no está muy seguro, generalmente en las predicciones que hace.
+
+\section{Aumentación de datos}
+
+Los resultados de la aumentación de datos no han dado los resultados esperados debido a la naturaleza de CycleGAN, los cambios que debe aplicar a una máscara son demasiado grandes como para que funcione como se espera. Este desafío resalta la importancia de elegir técnicas de aumentación de datos adecuadas para cada tipo específico de imagen médica y su patología.
+Sin embargo, siempre se podría entrenar con mayor número de hiperparámetros para ver si mejora la generación, pero eso está fuera del alcance de este proyecto.
+
+A continuación podemos ver un ejemplo de output del CycleGAN entrenado.
+La notación de las imágenes es la que sigue:
+
+\begin{itemize}
+    \item \textbf{real A:} Esta se refiere a las imágenes reales del dominio A. En un entorno de CycleGAN, hay típicamente dos dominios A i B. Las del entorno A se usan como input para generar imágenes en el dominio B.
+    \item \textbf{fake B:} Estas imágenes son las generadas por CycleGAN cuando convierte imágenes desde el dominio A al dominio B. 
+    \item \textbf{rec A:} Son las 'reconstruidas A' son el resultado de tomar imágenes fake B (que han sido transformadas al dominio B) i intentar volverlas a convertir al dominio A. Esta es la parte del ciclo de consistencia de CycleGAN, esto ayuda al modelo a aprender características clave.
+    \item \textbf{real B:} Parecido a real A, las imágenes 'real B' son las imágenes reales del dominio B. Estas se usaran para generar las imágenes de A y también se usaran para evaluar.
+    \item \textbf{fake A:} Estas son las imágenes que CycleGAN convierte desde imágenes del dominio B al dominio A. 
+    \item \textbf{rec B:} 'Reconstrucción B' estas son las imágenes creadas tomando 'fake A' y transformándolas de vuelta al dominio B. Esta es, de nuevo, la parte del ciclo de consistencia de CycleGAN.
+\end{itemize}
+
+\begin{landscape}
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=1 \linewidth]{png/cyclegan_result.png}
+        \caption{Resultados del entrenamiento de la red CycleGAN}
+        \label{fig:cyclegan_result}
+        \vspace{\baselineskip} % Add some vertical space for the citation
+        \textit{Fuente: Creación propia}
+    \end{figure}
+\end{landscape}

@@ -1,0 +1,561 @@
+\chapter{Gestión económica (presupuesto)}
+\section{Identificación de los costes}
+\subsection{Costos de personal}
+Para este proyecto se ha determinado que van a ser necesarios 4 roles para llevarse a cabo. Un gestor de proyecto, encargado de asignar tareas y todo aquello relacionado con la planificación. Un Investigador, encargado de ahondar en el estado del arte y realizar los diseños que va a tener que implementar el Ingeniero de Software. Y por último, vamos a necesitar un Técnico de comunicación que lleve a cabo los recursos necesarios para la presentación de las ideas principales de este proyecto y la Lectura de este.
+
+Los sueldos anuales brutos se han obtenido a partir de \cite{SalarioMedioenEspaña}.
+Los costos de personal se calculan dados los sueldos medios brutos anuales, estos se pasan a través de la calculadora de sueldo neto \cite{País} que nos da las cuotas a la Seguridad Social y las retenciones de IRPF, si restamos esto al sueldo, obtenemos el sueldo neto.
+
+% DYNAMIC TABLE
+\begin{table}[H]
+    \centering
+    \begin{adjustbox}{width=\textwidth}
+        \pgfplotstabletypeset[
+            col sep=tab,
+            string type,
+            every last row/.style={after row=\hline, before row=\hline},
+            every head row/.style={before row=\hline,after row={\hline}},
+            every nth row={1}{before row={\hline}},
+            columns/Rol/.style={
+                column type={|c},
+            },
+            columns/{Sueldo bruto}/.style={
+                column name={Sueldo bruto (\euro{}/h)}, 
+                column type={|c},
+            },
+            columns/{Sueldo neto}/.style={
+                column name={Sueldo neto (\euro{}/h)},
+                column type={|c|}, 
+            },
+        ]{tsv/sueldosHora.tsv}
+    \end{adjustbox}
+    \caption{Sueldos por hora para cada rol}
+    \label{tab:sueldos_rol}
+\end{table}
+
+% original integrated table
+%\begin{table}[H]
+%    \centering
+%    \begin{tabular}{|c|c|c|} \hline 
+%         Rol&  Sueldo bruto (\euro~/h)& Sueldo neto (\euro~/h)\\ \hline
+%         Gestor de proyecto&  20.9841629&  15.72975113\\ \hline 
+%         Investigador&  21.88914027&  16.325\\ \hline 
+%         Ingeniero de software&  20.9841629&  15.72975113\\ \hline 
+%         Técnico de comunicación&  17.05656109&  13.15571267\\\hline
+%    \end{tabular}
+%    \caption{Sueldos por hora para cada rol}
+%    \label{tab:sueldos_rol_hora}
+%\end{table}
+
+Vamos a utilizar la siguiente nomenclatura para los roles: 
+
+\begin{itemize}
+    \item GP: Gestor de proyecto
+    \item I: Investigador
+    \item IS: Ingeniero de software
+    \item TC: Técnico de comunicación
+\end{itemize}
+A continuación se muestra una tabla con la asignación de horas del rol para cada tarea.
+%% DYNAMIC TABLE
+\begin{table}[H]
+    \centering
+    \begin{adjustbox}{width=\textwidth}
+        \pgfplotstabletypeset[
+            col sep=tab,
+            string type,
+            every head row/.style={after row=\hline, before row=\hline},
+            every last row/.style={after row=\hline},
+            every row no 0/.style={after row=\hline, before row=\hline}, 
+            every row no 6/.style={after row=\hline, before row=\hline}, 
+            every row no 14/.style={after row=\hline, before row=\hline},
+            every row no 24/.style={after row=\hline, before row=\hline}, 
+            columns/{Tarea}/.style={
+                column type={|l|},
+            },
+            columns/{Horas}/.style={
+                column type={c|},
+            },
+            columns/{GP}/.style={
+                column type={c|},
+            },
+            columns/{I}/.style={
+                column type={c|},
+            },
+            columns/{IS}/.style={
+                column type={c|},
+            },
+            columns/{TC}/.style={
+                column type={c|},
+            },
+        ]{tsv/HorasRol.tsv}
+    \end{adjustbox}
+    \caption{Costos humanos para cada tarea}
+    \label{tab:horas_humanas_tarea}
+\end{table}
+
+%\begin{table}[H]
+%    \centering
+%    \begin{tabular}{|p{0.35\linewidth}|c|c|c|c|c|}
+%        \hline
+%         Tarea&  Horas (h)&   GP&I& IS&TC\\\hline
+%         \textbf{Gestión del proyecto}&  68&   0& 0& 0&0\\\hline
+%         Alcance&  18&   18& 0& 0&0\\ \hline 
+%         Planificación&  12&   12& 0& 0&0\\ \hline 
+%         Presupuesto&  14&   14& 0& 0&0\\ \hline 
+%         Informe de sostenibilidad&  14&   14& 0& 0&0\\ \hline 
+% Reuniones& 10&  10& 0& 0&0\\\hline
+% \textbf{Fase teórica}& 163.5&  0& 0& 0&0\\\hline
+% Aprendizaje de pytorch& 17.5&  0& 0& 17.5&0\\ \hline 
+% Estudio del estado-del-arte& 50&  0& 50& 0&0\\ \hline 
+% Estudio de las complicaciones al entrenar modelos& 10.5&  0& 10.5& 0&0\\ \hline 
+% Elección de métricas& 7&  0& 7& 0&0\\ \hline 
+% Diseño del modelo de detección& 34&  0& 34& 0&0\\ \hline 
+% Diseño del modelo de aumentación de datos& 34&  0& 34& 0&0\\ \hline 
+% Estimación del tiempo de entrenamiento& 10.5&  0& 10.5& 0&0\\\hline
+% \textbf{Fase práctica}& 229.8&  0& 0& 0&0\\\hline
+% Preprocesamiento de los datos& 7&  0& 0& 7&0\\ \hline 
+% Implementación de un modelo de segmentación& 50&  0& 0& 50&0\\ \hline 
+% Ajuste y optimización& 30&  0& 0& 20&0\\ \hline 
+% Evaluación del modelo& 10&  0& 0& 10&0\\ \hline 
+% Implementación del modelo de aumentación& 51.2&  0& 0& 51.2&0\\ \hline 
+% Ajuste y optimización& 30&  0& 0& 30&0\\ \hline 
+% Evaluación del modelo& 9.6&  0& 0& 9.6&0\\ \hline 
+%         Guardado de modelos&  2&   0& 0& 2&0\\ \hline 
+%         Experimentación&  40&   0& 0& 40&0\\\hline
+%         \textbf{Documentación del proyecto}&  78.7&   0& 0& 0&0\\\hline
+%         Documentación&  43.7&   0& 48.7& 0&0\\ \hline 
+% Conclusiones& 10&  0& 15& 0&0\\ \hline 
+% Presentación& 15&  0& 0& 0&15\\ \hline
+% Lectura& 10&  0& 0& 0&10\\\hline
+%    \end{tabular}
+%    \caption{Costos humanos para cada tarea}
+%    \label{tab:costes_humanos_tareas}
+%\end{table}
+
+Conociendo las horas asignadas a los roles para cada tarea, podemos calcular el coste de esa tarea, teniendo en cuenta solamente el coste por hora de cada rol. En otras palabras, solamente teniendo en cuenta el coste personal.
+
+%% DYNAMIC TABLE
+\begin{table}[H]
+    \centering
+    \begin{adjustbox}{width=\textwidth}
+        \pgfplotstabletypeset[
+            col sep=tab,
+            string type,
+            every last row/.style={after row=\hline, before row=\hline},
+            every head row/.style={before row=\hline,after row={\hline}},
+            every nth row={1}{before row={\hline}},
+            columns/Tarea/.style={
+                column name={Tarea}, 
+                column type={|c},
+            },
+            columns/{Coste Tarea}/.style={
+                column name={Coste Tarea \euro~},
+                column type={|c|}, 
+            },
+        ]{tsv/CosteTarea.tsv}
+    \end{adjustbox}
+    \caption{Coste para cada tarea}
+    \label{tab:coste_por_tarea}
+\end{table}
+
+%\begin{table}[H]
+%    \centering
+%    \begin{tabular}{|c|c|} \hline 
+% Tarea&Coste Tarea (\euro~)\\ \hline 
+% \textbf{Gestión del proyecto}&-\\ \hline 
+% Alcance&377.7149321\\ \hline 
+% Planificación&251.8099548\\ \hline 
+% Presupuesto&293.7782805\\ \hline 
+% Informe de sostenibilidad&293.7782805\\ \hline 
+% Reuniones&209.841629\\ \hline 
+% \textbf{Fase teórica}&-\\ \hline 
+% Aprendizaje de pytorch&367.2228507\\ \hline 
+% Estudio del estado-del-arte&1094.457014\\ \hline 
+% Estudio de las complicaciones al entrenar modelos&229.8359729\\ \hline 
+% Elección de métricas&153.2239819\\ \hline 
+% Diseño del modelo de detección&744.2307692\\ \hline 
+%         Diseño del modelo de aumentación de datos& 744.2307692\\ \hline 
+%         Estimación del tiempo de entrenamiento& 229.8359729\\ \hline 
+%         \textbf{Fase práctica}& -\\ \hline 
+%         Preprocesamiento de los datos& 146.8891403\\ \hline 
+%         Implementación de un modelo de segmentación& 1049.208145\\ \hline 
+%         Ajuste y optimización& 419.6832579\\ \hline 
+%         Evaluación del modelo& 209.841629\\ \hline 
+%         Implementación del modelo de aumentación& 1074.38914\\ \hline 
+%         Ajuste y optimización& 629.5248869\\ \hline 
+%         Evaluación del modelo& 201.4479638\\ \hline 
+% Guardado de modelos&41.96832579\\ \hline 
+% Experimentación&839.3665158\\ \hline 
+% \textbf{Documentación del proyecto}&-\\ \hline 
+% Documentación&1066.001131\\ \hline 
+% Conclusiones&328.3371041\\ \hline 
+% Presentación&255.8484163\\ \hline 
+% Lectura&170.5656109\\ \hline
+% \textbf{TOTAL:}&11423.03167\\\hline
+%    \end{tabular}
+%    \caption{Coste para cada tarea}
+%    \label{tab:costes_tareas}
+%\end{table}
+
+También es interesante ver el coste de cada rol. Nótese que la suma de los costes de todos los roles, es la misma que la suma de los costes de todas las tareas.
+%% DYNAMIC TABLE
+\begin{table}[H]
+    \centering
+    \begin{adjustbox}{width=0.5\textwidth}
+        \pgfplotstabletypeset[
+            col sep=tab,
+            string type,
+            every last row/.style={after row=\hline, before row=\hline},
+            every head row/.style={before row=\hline,after row={\hline}},
+            every nth row={1}{before row={\hline}},
+            columns/Rol/.style={
+                column type={|c},
+            },
+            columns/{Horas}/.style={
+                column type={|c},
+            },
+            columns/{Coste}/.style={
+                column name={Coste (\euro~)},
+                column type={|c|},
+            },
+        ]{tsv/CostesPorRol.tsv}
+    \end{adjustbox}
+    \caption{Costes por cada rol}
+    \label{tab:coste_rol}
+\end{table}
+
+%\begin{table}[H]
+%    \centering
+%    \begin{tabular}{|c|l|c|} \hline 
+%          Rol&Horas (h)&  Coste (\euro~)\\ \hline 
+%          GP&68&  1426.923077\\ \hline 
+%          I&209.7&  4590.152715\\ \hline 
+%          IS&237.3&  4979.541855\\ \hline 
+%          TC&25&  426.4140271\\ \hline
+% \textbf{TOTAL:}& 540&11423.03167\\\hline
+%    \end{tabular}
+%    \caption{Costes por cada rol}
+%    \label{tab:costes_por_rol}
+%\end{table}
+
+\subsection{Costes generalmente calculados}
+\subsubsection{Costes materiales: Amortizaciones}
+Para llevar a cabo el proyecto se van a utilizar principalmente dos dispositivos, un portátil Asus para trabajar fuera de casa y un ordenador de sobremesa. El ordenador de sobremesa está compuesto por un iMac, un ratón Logitech, un Teclado Custom y unos auriculares Bose para escuchar videos sobre el estado del arte y también para reproducir las clases grabadas.
+Aparte, para leer documentación y tomar notas se va a utilizar un iPad con sus respectivos accesorios.
+El software utilizado es gratuito y en la mayor parte, de código abierto, por lo tanto, el software no tiene coste alguno.
+Para calcular las amortizaciones se ha tenido en cuenta \cite{Agencia_Tributaria_Amortizaciones}.
+La fórmula que se va a usar para calcular la amortización va a ser la siguiente: 
+\begin{equation}
+    A = \frac{C}{V*D*H} * T
+\end{equation}
+Dónde las variables son: 
+\begin{itemize}
+    \item Coste = C
+    \item Vida útil = V
+    \item Días de trabajo al año = D
+    \item Horas por día = H
+    \item Total de horas dedicadas = T
+\end{itemize}
+
+%% DYNAMIC TABLE
+\begin{table}[H]
+    \centering
+    \begin{adjustbox}{width=0.7\textwidth}
+        \pgfplotstabletypeset[
+            col sep=tab,
+            string type,
+            every last row/.style={after row=\hline, before row=\hline},
+            every head row/.style={before row=\hline,after row={\hline}},
+            every nth row={1}{before row={\hline}},
+            columns/Elemento/.style={
+                column type={|c},
+            },
+            columns/{Precio}/.style={
+                column name={Precio (\euro~)},
+                column type={|c},
+            },
+            columns/{Amortización}/.style={
+                column name={Amortización(\euro~)},
+                column type={|c|},
+            },
+        ]{tsv/Amortitzacions.tsv}
+    \end{adjustbox}
+    \caption{Costos materiales}
+    \label{tab:costos_materiales}
+\end{table}
+
+%\begin{table}[H]
+%    \centering
+%    \begin{tabular}{|c|c|c|} \hline 
+%         Elemento&  Precio(\euro~)& Amortización\\ \hline 
+%         Ordinador Imac 24'&  1650& 102.75\\ \hline 
+%         Ipad + accessoris&  868& 54.05272727\\ \hline 
+%         Logitech Mx master 3&  115& 7.161363636\\ \hline 
+%         Portátil Asus 560&  740& 46.08181818\\ \hline 
+%         Auriculares Bose&  300& 18.68181818\\ \hline 
+%         Teclado Custom&  120& 7.472727273\\\hline
+%    \end{tabular}
+%    \caption{Costos materiales}
+%    \label{tab:costos_materiales}
+%\end{table}
+
+\subsubsection{Costes computacionales}
+Para calcular los costes de entrenar los modelos, tanto la energía utilizada y el coste de comprar las GPU.  Lo calcularemos comparando los precios actuales de cloud computing con tarjetas gráficas de poder de cálculo similar a las que usaremos en el BSC, 
+Usaremos los precios de Google Cloud con una tarjeta gráfica concreta, la Nvidia V100, que tiene un parecido razonable en términos de potencia de cálculo a la Radeon Instinct MI50, de las que se disponen en el BSC. El precio por hora por cada GPU Nvidia V100 es de 2,48 USD. El ratio de dólares a euros corresponde al actual en el momento del cálculo de este presupuesto.
+%
+%\begin{table}[H]
+%    \centering
+%    \begin{tabular}{|c||c|c|c|c|c|} \hline 
+%          &USD/hora&  Horas&  Coste USD&  USD to EUR& Coste EUR\\ \hline 
+%  Nvidia V100&2.48& 50& 124& 0.94463822&117.1351393\\ \hline
+%    \end{tabular}
+%    \caption{Costes computacionales}
+%    \label{tab:costes_computacionales}
+%\end{table}
+
+%% DYNAMIC TABLE
+\begin{table}[H]
+    \centering
+    \begin{adjustbox}{width=1\textwidth}
+        \pgfplotstabletypeset[
+            col sep=tab,
+            string type,
+            every head row/.style={before row=\hline},
+            every last row/.style={after row=\hline, before row=\hline},
+            every nth row={1}{before row={\hline}},
+            columns/{Gráfica}/.style={
+                column type={|c|},
+            },
+            columns/{USD/Hora}/.style={
+                column type={c|},
+            },
+            columns/{Horas}/.style={
+                column type={c|},
+            },
+            columns/{Coste USD}/.style={
+                column type={c|},
+            },
+            columns/{USD a EUR}/.style={
+                column type={c|},
+            },
+            columns/{Coste EUR}/.style={
+                column type={c|},
+            },
+        ]{tsv/coste_entrenamiento.tsv}
+    \end{adjustbox}
+    \caption{Costos de entrenamiento}
+    \label{tab:coste_entrenamiento}
+\end{table}
+
+\subsubsection{Costes indirectos}
+\begin{itemize}
+    \item Electricidad: Un ordenador de sobremesa puede consumir unos 220 W en promedio, si lo utilizamos 4 horas al día el consumo será de 0.88 kWh. La energía se paga a 0.14\euro~/kWh. Si lo calculamos nos da 0.1232 \euro~ cada día, si tenemos en cuenta el número de días del proyecto 137, el coste es de 16.87\euro~.
+    \cite{consumo_sobremesa} 
+    \item Transporte: La T-Jove cuesta 80\euro~ al trimestre.
+    \item Internet: El coste del internet es de 50\euro~ al mes con la compañía O2.
+    \item Alquiler: Un piso de 130 $m^2$ cuesta alrededor de 2000\euro~ al mes en l'Eixample.
+    \item Mantenimiento del espacio: La limpieza de casa tiene un coste de 15\euro~ /h 3 h por semana.
+    %\item Material de oficina: 
+\end{itemize}
+
+% DYNAMIC TABLE
+\begin{table}[H]
+    \centering
+    \begin{adjustbox}{width=0.5\textwidth}
+        \pgfplotstabletypeset[
+            col sep=tab,
+            string type,
+            every last row/.style={after row=\hline, before row=\hline},
+            every head row/.style={before row=\hline,after row={\hline}},
+            every nth row={1}{before row={\hline}},
+            columns/{Tipo de coste:}/.style={
+                column type={|c},
+            },
+            columns/{Costes Genéricos}/.style={
+                column name={Costes Genéricos(\euro~)},
+                column type={|c|},
+            },
+        ]{tsv/costesGenericos.tsv}
+    \end{adjustbox}
+    \caption{Costes genéricos}
+    \label{tab:costes_genericos}
+\end{table}
+
+% \begin{table}[H]
+%     \centering
+%     \begin{tabular}{|c|c|} \hline 
+%          & Costes Génericos\\ \hline 
+%          Amortizaciones& 525.1147727\\ \hline 
+%          Electricidad& 16.8784\\ \hline 
+%          Transporte& 106.6666667\\ \hline 
+%          Internet& 200\\ \hline 
+%  Mantenimiento&880.7142857\\\hline
+%          Computación& 117.1351393\\ \hline 
+%  \textbf{Total}&1846.509264\\ \hline
+%     \end{tabular}
+%     \caption{Costes genéricos}
+%     \label{tab:costes_genericos}
+% \end{table}
+
+\subsection{Contingencias}
+La contingencia es una reserva de fondos que establecemos para hacer frente a situaciones inesperadas que puedan surgir, a modo de margen de seguridad. Es algo común en la planificación de proyectos, ya que ayuda a mitigar el impacto negativo de sorpresas que amenacen el presupuesto original. Esta cantidad se suele expresar como un porcentaje, en nuestro caso usaremos un 30\%. Un valor generoso, ya que el resultar de un trabajo de investigación, no se sabe a priori, y con exactitud cuantas horas de cómputo vamos a necesitar, por ejemplo, para entrenar los modelos.
+
+% DYNAMIC TABLE
+\begin{table}[H]
+    \centering
+    \begin{adjustbox}{width=1\textwidth}
+        \pgfplotstabletypeset[
+            col sep=tab,
+            string type,
+            header=false,
+            every head row/.style={before row=\hline, after row = \hline},
+            every last row/.style={after row=\hline, before row=\hline},
+            every nth row={1}{before row={\hline}},
+            columns/0/.style={
+                column name={Tipo de coste},
+                column type={|c},
+            },
+            columns/1/.style={
+                column name={Coste (\euro~)},
+                column type={|c}, 
+            },
+            columns/2/.style={
+                column name={Contingencia (\%)},
+                column type={|c},
+            },
+            columns/3/.style={
+                column name={Contingencia (\euro~)},
+                column type={|c},
+            },
+            columns/4/.style={
+                column name={Coste final (\euro~)},
+                column type={|c|},
+            },
+        ]{tsv/Contingencia.tsv}
+    \end{adjustbox}
+    \caption{Costes aplicando contingencia}
+    \label{tab:costes_contingencia}
+\end{table}
+
+%\begin{table} [H]
+%    \centering
+%    \begin{tabular}{|c|c|l|c|c|} \hline 
+%         Tipo de coste&  Coste&   Contingencia (\%)&Contingencia (\euro~)& Coste final (\euro~)\\ \hline 
+% CPA& 11423.03167&  30&3426.909502&14849.94118\\ \hline 
+%         CG&  1846.509264&   30&553.9527793& 2400.462044\\ \hline
+%    \end{tabular}
+%    \caption{Costes aplicando contingencia}
+%    \label{tab:costes_contingencia}
+%\end{table}
+%\subsection{Imprevistos}
+
+%%%%%%%%%%%%%% NEEEEEEEEEEEEEEEEEEEEDS WOOOOOOOOOOOOOOOOOOOOOOOORK
+También vamos a tener en cuenta en nuestro presupuesto, los posibles imprevistos que pueden acontecer, esto es, los costes de los imprevistos conocidos, ya que los costes de imprevistos que no conocemos no los podemos calcular. Por ejemplo, si se lanzara una ley de la metodología que se debe seguir para entrenar las redes para la protección de datos, esto podría retrasar el proyecto y aumentar el número de horas de este, aumentando el coste del proyecto. Pero esta casuística es algo inesperada, por lo tanto, no lo podemos tener en cuenta en el presupuesto.
+Las horas de retraso de las tareas se han calculado teniendo en cuenta el plan de contingencia explicado en la planificación, 18 horas semanales adicionales * 7 semanas aproximadamente. Estas horas se han repartido entre los desafíos en la segmentación, la generación de datos poco realista y el retraso de alguna otra tarea que se retrase en el tiempo en esta fase práctica.
+
+%% Dynamic table
+\begin{table}[H]
+    \centering
+    \begin{adjustbox}{width=1\textwidth}
+        \pgfplotstabletypeset[
+            col sep=tab,
+            string type,
+            every head row/.style={before row=\hline, after row = \hline},
+            every last row/.style={after row=\hline, before row=\hline},
+            every nth row={1}{before row={\hline}},
+            columns/{Imprevisto}/.style={
+                column type={|c},
+            },
+            columns/{Horas}/.style={
+                column type={|c},
+            },
+            columns/{Coste}/.style={
+                column name={Coste (\euro~)},
+                column type={|c},
+            },
+            columns/{Riesgo}/.style={
+                column name={Riesgo \%},
+                column type={|c}, 
+            },
+            columns/Coste imputado/.style={
+                column name={Coste imputado(\euro)}, 
+                column type={|c|},
+            },
+        ]{tsv/Imprevistos.tsv}
+    \end{adjustbox}
+    \caption{Costes de imprevistos conocidos}
+    \label{tab:costes_imprevistos}
+\end{table}
+
+%\begin{table}[H]
+%    \centering
+%    \begin{tabular}{|c|l|c|c|c|} \hline 
+%         Imprevisto&   Horas&Coste (\euro)&  Riesgo (\%)& Coste imputado (\euro)\\ \hline 
+%         Retraso de las tareas&   30&606.8552036
+%&  20& 121.3710407
+%\\ \hline 
+%         Desafíos en la segmentación&   10&202.2850679
+%&  10& 20.22850679
+%\\ \hline 
+%         Generación de datos poco realista&   20&404.5701357
+%&  35& 141.5995475
+%\\ \hline 
+%         Enfermedad&   15&303.4276018&  5& 15.17138009\\ \hline 
+%         \textbf{Total}&   &&  & \textbf{298.3704751}\\ \hline
+%    \end{tabular}
+%    \caption{Costes de imprevistos conocidos}
+%    \label{tab:costes_imprevistos_conocidos}
+%\end{table}
+%\subsection{Costos finales}
+
+A continuación podemos ver la suma final de todos los costes:
+%% DYNAMIC TABLE
+\begin{table}[H]
+    \centering
+    \begin{adjustbox}{width=0.4\textwidth}
+        \pgfplotstabletypeset[
+            col sep=tab,
+            string type,
+            every head row/.style={before row=\hline, after row = \hline},
+            every last row/.style={after row=\hline, before row=\hline},
+            every nth row={1}{before row={\hline}},
+            columns/{Fase}/.style={
+                column type={|c},
+            },
+            columns/{Coste}/.style={
+                column name={Coste (\euro~)},
+                column type={|c|}, 
+            },
+        ]{tsv/Total.tsv}
+    \end{adjustbox}
+    \caption{Coste total}
+    \label{tab:coste_total}
+\end{table}
+
+%\begin{table}[H]
+%    \centering
+%    \begin{tabular}{|c|c|} \hline 
+%         Fase& Coste (\euro~)\\ \hline 
+%         CPA& 11423.03167\\ \hline 
+%         CG& 1846.509264\\ \hline 
+%         Contingencia& 3980.862282\\ \hline 
+%         Imprevistos& 298.3704751\\\hline
+% \textbf{Total}&17548.7737\\\hline
+%    \end{tabular}
+%    \caption{Coste total}
+%    \label{tab:coste_total}
+%\end{table}
+
+\section{Control de gestión}
+
+El objetivo del control de gestión es comparar y evaluar las desviaciones entre el presupuesto y los costes reales, en nuestro caso vamos a tener en cuenta las siguientes desviaciones:
+\begin{itemize}
+    \item \textbf{Desviación de horas por tarea (eficiencia):} \\ (horas estimadas - horas reales) * coste estimado
+    \item \textbf{Desviación de coste por tarea (por tarifa):} \\ (coste estimado - coste real) * consumo horas real
+    \item \textbf{Desviación de horas por Rol (eficiencia): }  \\(horas estimadas - horas reales) * coste estimado
+    \item \textbf{Desviación de coste por Rol (por tarifa): }  \\(coste estimado - coste real) * consumo horas real
+    \item \textbf{Desviación de coste de materiales: }  \\coste material estimado - coste material real
+    \item \textbf{Desviación de coste de costes indirectos: }  \\costes indirectos estimados - costes indirectos reales
+    \item \textbf{Desviación de coste de imprevistos: } \\costes imprevistos estimados - costes imprevistos reales
+    \item \textbf{Desviación de coste total:}  \\ coste total estimado - coste total real
+\end{itemize}

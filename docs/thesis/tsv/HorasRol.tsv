@@ -1,0 +1,28 @@
+Tarea	Horas	GP	I	IS	TC
+\textbf{Gestión del proyecto}	68.00	-	-	-	-
+Alcance	18.00	18.00	0.00	0.00	0.00
+Planificación	12.00	12.00	0.00	0.00	0.00
+Presupuesto	14.00	14.00	0.00	0.00	0.00
+Informe de sostenibilidad	14.00	14.00	0.00	0.00	0.00
+Reuniones	10.00	10.00	0.00	0.00	0.00
+\textbf{Fase teórica}	163.50	-	-	-	-
+Aprendizaje de pytorch	17.50	0.00	0.00	17.50	0.00
+Estudio del estado-del-arte	50.00	0.00	50.00	0.00	0.00
+Estudio de las complicaciones al entrenar modelos	10.50	0.00	10.50	0.00	0.00
+Elección de métricas	7.00	0.00	7.00	0.00	0.00
+Diseño del modelo de detección	34.00	0.00	34.00	0.00	0.00
+Diseño del modelo de aumentación de datos	34.00	0.00	34.00	0.00	0.00
+Estimación del tiempo de entrenamiento	10.50	0.00	10.50	0.00	0.00
+\textbf{Fase práctica}	229.80	-	-	-	-
+Preprocesamiento de los datos	7.00	0.00	0.00	7.00	0.00
+Implementación de un modelo de segmentación	30.00	0.00	0.00	30.00	0.00
+Ajuste y optimización	50.00	0.00	0.00	50.00	0.00
+Evaluación del modelo	10.00	0.00	0.00	10.00	0.00
+Implementación del modelo de aumentación	31.20	0.00	0.00	31.20	0.00
+Ajuste y optimización	50.00	0.00	0.00	50.00	0.00
+Evaluación del modelo	9.60	0.00	0.00	9.60	0.00
+Guardado de modelos	2.00	0.00	0.00	2.00	0.00
+Experimentación	40.00	0.00	0.00	40.00	0.00
+\textbf{Documentación del proyecto}	78.70	-	-	-	-
+Documentación	43.70	0.00	43.70	0.00	0.00
+Conclusiones	10.00	0.00	10.00	0.00	0.00

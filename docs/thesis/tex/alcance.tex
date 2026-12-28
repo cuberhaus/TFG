@@ -1,0 +1,245 @@
+\chapter{Alcance y contexto}
+\section{Introduccion}
+La detección temprana de anomalías o características dentro de imágenes es una tarea crítica en diversos campos, desde la imagen médica hasta la visión por computador y más allá. En este contexto, el desarrollo y la exploración de modelos generativos basados en la traducción de imagen a imagen han surgido como un enfoque poderoso para abordar este desafío. Este proyecto tiene como objetivo investigar y desarrollar modelos de aprendizaje profundo generativos para la traducción de imagen a imagen, con un enfoque en su aplicación a conjuntos de datos, donde la generación de datos sintéticos puede mejorar el entrenamiento de modelos de aprendizaje profundo para diversas tareas.
+
+La traducción de imagen a imagen se refiere al proceso de transformar una imagen de un dominio o estilo en otro, preservando al mismo tiempo las características esenciales e información. Esta técnica versátil ha encontrado aplicaciones en numerosos campos. Un ejemplo destacado de ello es la transferencia de estilo artístico, tal como se presenta en el trabajo de Jing et al. \cite{jing2018neural}. Además, también se ha utilizado en la mejora de la resolución de imágenes, como se discute en \cite{9297414}, y en la restauración de imágenes, entre otros usos.
+
+Al aprovechar las capacidades de los modelos generativos, podemos generar datos sintéticos que complementan conjuntos de datos existentes, abordando así limitaciones relacionadas con la escasez, diversidad o calidad de los datos.
+
+En este caso, utilizaremos el conjunto de datos LDPolypVideo \cite{Ma_Chen_Cheng_Li_Sun_2021}, que consiste en videos de colonoscopias y contiene máscaras que serán utilizadas para entrenar los modelos.
+
+La segmentación de imágenes en concreto de pólipos ya se ha hecho con anterioridad, en este trabajo se buscará mejorar la precisión con la que se detectan los pólipos, evitando falsos positivos y falsos negativos. También se investigarán las diferentes posibles soluciones al problema de la generación de imagen y se probarán de forma empírica para determinar que soluciones funcionan mejor.
+
+En las secciones siguientes, profundizaremos en los objetivos específicos y las metodologías de esta iniciativa de investigación.
+
+\section{Contexto}
+\subsection{Centrar el proyecto en el marco de la FIB}
+Este trabajo de fin de grado de Ingeniería informática se sitúa en el marco de la Facultad de informática de Barcelona de la Universidad Politécnica de Cataluña y está dirigido por Javier Béjar Alonso. Esta investigación también se enmarca dentro del BSC en el grupo de investigación HPAI.
+
+\subsection{Definición de conceptos}
+
+%\begin{itemize}
+%  \item Deep learning (Aprendizaje Profundo)
+%  \item Segmentación
+%  \item U-NET
+%  \item Perturbaciones adversas (ataques adversos, ejemplos adversos)
+%  \item Detección de ataques adversos
+%  \item Regularización adversaria
+%\end{itemize}
+
+%\subsubsection{Deep learning (Aprendizaje Profundo)}
+%\begin{figure}[H]
+%    \centering
+%    \includegraphics[width=0.6\textwidth]{deep_learning.png} % Replace 'image_filename' with the actual filename of your image
+%    \caption{Deep learning.}
+%    \label{fig:deep_learning}
+%    \vspace{\baselineskip} % Add some vertical space for the citation
+%    \textit{Fuente:} \cite{Janiesch_2021}
+%\end{figure}
+
+\subsubsection{Datos artificiales}
+Para abordar un problema de segmentación de imágenes  necesitamos un dataset anotado, en cuyo caso las imágenes del dataset deben ser anotadas manualmente, conseguir que esta segmentación manual sea perfecta a nivel de pixel para tantas imágenes no es tarea fácil, suele ser un trabajo muy costoso.
+Cuál es la solución? Ahí es donde entra la síntesis de datos artificiales. Generamos mediante diferentes tipos de técnicas unos datos parecidos a los originales, pero suficientemente diferentes como para que se mejore la robustez de nuestra red de segmentación de imágenes.  \cite{jordon2022synthetic}
+
+A continuación hablaremos de algunas arquitecturas que se pueden usar para generar imágenes sintéticas.
+
+\subsubsection{VAE}
+Las estructuras Variational auto-encoding se han usado con éxito para segmentar imágenes, como se hace en UNet-eVAE \cite{10.1007/978-3-031-21014-3_17}.
+
+Un VAE es una red neuronal que usamos para aprender y generar datos como imágenes o texto. El objetivo principal del VAE es capturar y modelar una distribución de probabilidad usando los datos en la entrada, generando con estos datos otros nuevos que sean similares a la entrada. 
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8 \linewidth]{png/Reparameterized_Variational_Autoencoder.png} % Replace 'image_filename' with the actual filename of your image
+    \caption{Diagrama de los componentes de un VAE.}
+    \label{fig:vae}
+    \vspace{\baselineskip} % Add some vertical space for the citation
+    \textit{Fuente: By EugenioTL - Own work, CC BY-SA 4.0, https://commons.wikimedia.org/w/index.php?curid=107231104}
+\end{figure}
+
+Componentes del VAE:
+\begin{itemize}
+    \item Encoder o \textit{Approximate Posterior}: En la primera parte de un VAE, llamada codificación, se toma una entrada y se mapea a un espacio latente, es decir, una representación en baja dimensión que captura las características importantes de los datos.
+    \item Espacio latente: Este espacio latente se corresponde con los parámetros de una distribución variacional, de esta manera el encoder puede producir diferentes muestras que provienen de la misma distribución.
+    \item Decoder: Esta parte del VAE tiene la función opuesta al Encoder, mapea desde el espacio latente al espacio del input para producir datos.
+\end{itemize}
+Ambas redes se entrenan de forma conjunta utilizando el truco de la reparametrización. Se explica con más detalle en \cite{Kingma_2019}.
+
+\subsubsection{GAN}
+
+Las Redes Generativas Adversarias o GAN, son una clase de modelos de aprendizaje automático utilizados en el aprendizaje no supervisado. Fueron introducidas por Ian Goodfellow \cite{goodfellow2014generative}.
+
+Las GAN están compuestas de dos redes neuronales: el Generador y el Discriminador, que se entrenan generalmente de forma alterna, durante unas Epochs, se entrena el Generador y en otras el Discriminador.
+
+\begin{figure}[H]
+    \centering
+    \includesvg[scale=0.8]{svg/gan_diagram.svg}
+    \caption{Diagrama de los componentes de una GAN.}
+    \label{fig:gan}
+    \vspace{\baselineskip} % Add some vertical space for the citation
+    \textit{Fuente: \cite{Overview_of_GAN_Structure}}
+    
+\end{figure}
+
+\begin{itemize}
+    \item Generador: El propósito de la red Generador es crear datos falsos, generalmente imágenes, que se parezcan a los datos reales. Toma ruido aleatorio como entrada, aunque también existen variaciones que toman otros tipos diferentes de input.
+    \item Discriminador: La red discriminadora va a ser la encargada de distinguir los datos reales (imágenes reales) de los ficticios (generados por el generador). El discriminador se entrena con un conjunto de datos que contiene ejemplos reales o \textit{ground truth}.
+\end{itemize}
+
+
+\subsubsection{Modelo de difusión}
+Los modelos de difusión se basan en los principios de la termodinámica de sistemas fuera de equilibrio. Estos modelos establecen una secuencia de pasos de difusión que gradualmente introducen ruido aleatorio en los datos y luego se capacitan para deshacer este proceso de difusión. Esto les permite generar muestras de datos a partir del ruido. En contraste con los VAE (Autoencoders Variacionales), los modelos de difusión emplean un procedimiento fijo de aprendizaje, y la variable latente tiene una alta dimensionalidad, equivalente a la de los datos originales.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{png/diffusion_models.png} % Replace 'image_filename' with the actual filename of your image
+    \caption{Resumen de los diferentes tipos de modelos generativos incluidos los modelos de diffusion.}
+    \label{fig:diffusion_models}
+    \vspace{\baselineskip} % Add some vertical space for the citation
+    \textit{Fuente: \cite{ifttt-user_2023}}
+\end{figure}
+
+\subsection{Identificación del problema a resolver}
+
+El proyecto se inicia con la identificación de un problema que se abordará utilizando modelos generativos de traducción de imagen a imagen. En este contexto, el problema identificado es la limitación de datos de entrenamiento de alta calidad y diversidad, esta situación suele ser común en el campo médico, ya que obtener datos resulta costoso debido a cuestiones como la privacidad y los gastos asociados con la obtención de datos anotados. Incluso cuando contamos con datos anotados, a menudo los profesionales de la salud se enfrentan a dificultades para emitir diagnósticos precisos en ciertos casos.
+
+Este proyecto se enfocará en desarrollar y evaluar modelos generativos, eficientes y efectivos para resolver estos desafíos en un contexto específico, lo que contribuirá a abordar un problema común en diversas áreas de la inteligencia artificial y la ciencia de datos.
+
+\subsection{Actores implicados }
+%(a quien va dirigido el producto, quien lo usará y quien se beneficiará de sus resultados)
+\begin{itemize}
+    \item Estudiante investigador: el estudiante que realiza el proyecto es un stakeholder clave, ya que su trabajo conllevará aprender sobre una variedad de disciplinas a lo largo del proyecto.
+    \item Director del trabajo: Es quien supervisa y guía al estudiante en el proyecto, este también es esencial en el proyecto. Su experiencia y orientación afectará en el desarrollo y la calidad del proyecto.
+    \item Universidad: A la institución académica le es de su interés que los proyectos llevados a cabo por los alumnos tengan éxito, ya que contribuyen a la reputación de la misma.
+    \item Comunidad científica: Otros investigadores y académicos en el campo de la informática, la visión por computador y la inteligencia artificial son stakeholders relevantes. Los avances y descubrimientos que surgen del proyecto pueden contribuir al conocimiento.
+    \item Pacientes: Dado que estamos tratando con aplicaciones del ámbito médico, los pacientes o la población se pueden beneficiar de las mejoras en detección de enfermedades, como la detección temprana de pólipos, estos son stakeholders cruciales. 
+    \item Profesionales de la Salud: Los médicos y profesionales de la salud que utilizan las herramientas basadas en el proyecto para mejorar el diagnóstico, son stakeholders importantes. El buen rendimiento de estas herramientas de diagnóstico puede mejorar la calidad de la atención médica.
+\end{itemize}
+\section{Justificación}
+% Se justifica de manera excelente si es conveniente aprovechar y adaptar una solución existente o si se debe diseñar una de nueva: se compara y se pone en valor el sistema a desarrollar (caso por ejemplo de proyectos soluciones informáticas) con otras alternativas existentes o se compara con otros estudios similares o previos (caso proyecto teórico o de investigación).
+
+La elección de entrenar nuestras propias Redes neuronales en el Barcelona SuperComputing Center (BSC) utilizando el dataset proporcionado, se basa en una evaluación específica de las necesidades y objetivos de nuestro proyecto.
+
+En el ámbito de la generación de imágenes médicas, los requisitos de precisión y especificidad son críticos. Las redes generativas preentrenadas pueden ser una opción viable, pero al diseñar y entrenar nuestras propias redes generativas, tenemos un mayor control sobre la adaptación de los modelos a las características únicas de nuestro conjunto de datos.
+Un ejemplo de redes generativas preentrenadas son las que brindan medigan \cite{Osuala_2023} con redes preentrenadas para segmentar pólipos.
+
+Entrenar nuestras propias redes generativas nos permite personalizar los modelos para satisfacer las demandas específicas de nuestro proyecto. Podemos ajustar la arquitectura de las redes, los hiperparámetros y las técnicas de entrenamiento para optimizar la generación de imágenes médicas de alta calidad.
+El dataset en cuestión puede tener características particulares que requieran una adaptación cuidadosa. Entrenar nuestras propias redes generativas en el BSC nos brinda la potencia de cálculo necesaria para abordar estos desafíos.
+Otro factor a tener en cuenta es la propiedad intelectual. Entrenar nuestras propias redes generativas nos otorga la propiedad intelectual completa.
+
+\section{Alcance}
+\subsection{Objetivos del proyecto}
+\begin{itemize}
+    \item Segmentar los pólipos de las imágenes.
+    \item Crear una interfaz gráfica
+    %\item Clasificar con éxito la gravedad del cáncer de próstata a partir de los escaneos del microscopio.
+\end{itemize}
+
+\subsubsection{Subobjetivos}
+\begin{itemize}
+    \item Escoger métricas de evaluación.
+    \item Ajustar hiperparámetros.
+    \item Diseñar la arquitectura de la red neuronal.
+    \item Entrenar una red neuronal que segmente los pólipos de las imágenes.
+    \item Entrenar una red neuronal que genere datos artificiales.
+    \item Entrenar una red neuronal con los datos artificiales y los reales.
+    \item Entrenar una red neuronal con los datos artificiales.
+    \item Reajustar la red neuronal entrenada con los datos reales solo con datos artificiales.
+    \item Reajustar la red neuronal entrenada con los datos reales con una combinación de datos artificiales y reales.
+    \item Entrenar una red con datos artificiales y ajustar la red con datos reales.
+    \item Usar modelos que generan directamente tanto imágenes como mascaras.
+\end{itemize}
+
+
+\subsection{Identificar otros requerimientos funcionales o no funcionales}
+\subsubsection{Requerimientos funcionales}
+\begin{itemize}
+    \item Captura de datos de Video: el sistema debe ser capaz de recibir y procesar videos de colonoscopias como entrada.
+    \item Segmentación de imágenes: El sistema debe ser capaz de segmentar las imágenes de los videos para identificar áreas relevantes.
+    \item Generación de informes: El sistema debe ser capaz de generar informes que evalúen la calidad de las segmentaciones.
+    \item Interfaz de Usuario: El sistema debe tener una interfaz de usuario que permita interactuar con él de manera intuitiva.
+    \item Documentación: Debe proporcionarse documentación detallada para usuarios y profesionales médicos.
+\end{itemize}
+\subsubsection{Requerimientos no funcionales}
+\begin{itemize}
+  \item Eficiencia Computacional.
+  \item Escalabilidad: Si se prevé el uso en el futuro, es posible que haya la necesidad de gestionar un volumen más grande de datos de entrenamiento.
+  \item Robusteza: Establecer la capacidad del modelo para afrontar situaciones inesperadas o ataques adversos como la manipulación de los datos de entrada para estimular las neuronas de tal manera que se obtengan resultados diferentes a los que esperaríamos con el input dado. Por ejemplo, en un modelo para segmentar pólipos en imágenes, un atacante podría camuflar pólipos en las imágenes para que no sean detectados o perturbar una imagen donde no hay pólipos con perturbaciones imperceptibles para los humanos, pero que el modelo detecte que hay pólipos.
+  \item Tiempo de inferencia.
+  \item Documentación y mantenimiento.
+  \item Identificar y definir los posibles obstáculos y riesgos.
+  \item Explorar y seleccionar las arquitecturas de los modelos que se adapten mejor al problema que se está tratando.
+  \item Los tiempos de entrenamiento de los datos pueden llegar a ser prohibitivos debido a la gran cantidad de datos y a la complejidad de las arquitecturas.
+  \item Colaboración interdisciplinaria.
+\end{itemize}
+
+\subsection{Obstáculos y riesgos}
+\subsubsection{Obstáculos técnicos}
+\begin{itemize}
+    \item Mode collapse, es un problema común cuando entrenamos (GANs) y se refiere a cuando la red produce un número limitado o similar de outputs, esto suele suceder cuando la parte generadora de la red produce un resultado realista, puede ser que este aprenda a producir outputs iguales o similares a ese para engañar al discriminador.
+    \item La selección de los hiperparámetros puede ser complicada y puede dar a entrenamientos ineficientes y rendimientos deficientes.
+    \item Tiempos de entrenamiento prolongados: Los modelos generativos a menudo requieren tiempos de entrenamiento largos, especialmente en conjuntos de datos grandes, lo que puede ser costoso en términos de tiempo, y recursos computacionales.
+\end{itemize}
+
+\subsubsection{Obstáculos Médicos}
+\begin{itemize}
+    \item Regulaciones Médicas: Se deben cumplir con regulaciones médicas y de privacidad de datos. Cumplir con estas regulaciones puede ser un desafío.
+\end{itemize}
+
+\subsubsection{Riesgos de Ética y privacidad}
+\begin{itemize}
+    \item Privacidad de los Pacientes: La gestión de datos médicos sensibles debe cumplir con los estándares éticos y de privacidad de datos.
+    \item Sesgo y Equidad: Los modelos de aprendizaje profundo pueden tener sesgos inherentes. Identificar y mitigar el sesgo es esencial para garantizar la equidad en la detección.
+\end{itemize}
+
+\subsubsection{Riesgos de Evaluación de resultados}
+\begin{itemize}
+    \item Errores de Falsos Positivos/Negativos: Los errores en la detección de pólipos pueden tener graves implicaciones médicas. Reducir estos errores es importante.
+    \item Sobreajuste de los modelos: El modelo podría sobreajustarse a los datos de entrenamiento y no generalizar bien a nuevos datos.
+    \item Métricas inadecuadas: Utilizar métricas inadecuadas para evaluar la calidad de las generaciones puede llevar a conclusiones erróneas sobre el rendimiento del modelo.
+    \item Interpretabilidad: Interpretar, explicar los resultados de los modelos generativos no es trivial, entender qué características está buscando el modelo para discriminar el resultado puede ser difícil.
+\end{itemize}
+
+\subsubsection{Riesgos de Recursos}
+\begin{itemize}
+    \item Tiempo: el tiempo requerido para completarse el proyecto se podría prolongar.
+\end{itemize}
+
+\section{Metodología y rigor}
+\subsection{Metodología}
+El desarrollo de este trabajo va a estar basado en gran parte a una investigación empírica donde se van a probar un gran número de arquitecturas, hiperparámetros y metodologías para atacar el problema en cuestión para posteriormente evaluar cuáles son las mejores configuraciones. Por este motivo y por ser un proyecto de un solo autor, se va a utilizar una metodología ágil que va a permitir modificar el plan de trabajo, en concreto se va a utilizar Kanban.
+El Kanban típicamente consiste en tres columnas:
+\begin{itemize}
+    \item To-do: Tareas que hay que hacer, pero que aún no han empezado.
+    \item En progreso: Son las tareas en las que se está trabajando de forma activa.
+    \item Done: Cuando una tarea en progreso se acaba, se mueve a esta columna.
+\end{itemize}
+La idea principal del Kanban es visualizar las tareas y limitar la cantidad de trabajo en progreso.
+
+Además, se programarán entrevistas semanales con el director del proyecto para evaluar el trabajo hecho durante la semana y hablar sobre la dirección que tiene que tomar el trabajo.
+
+\subsection{Metodología del desarrollo de código}
+Para llevar un control de versiones del código que se va generando durante el curso del proyecto se va a usar Git, un software ya muy conocido para controlar los cambios en el código de forma cómoda y eficiente.
+
+El código que se va generando, para ser más fácilmente accesible y para evitar imprevistos con el disco local, se va a subir a un repositorio en el servicio web GitHub.
+
+En cuanto al flujo de trabajo que se va a utilizar, será el Git Flow, donde hay las siguientes ramas:
+\begin{itemize}
+    \item Master: Contiene el código en producción. Todo el código de desarrollo se fusiona en esta rama en algún momento a través de las releases.
+    \item Develop: Contiene el código en preproducción, cuando se quiere finalizar un feature, se fusiona con esta rama.
+    \item Feature: Por cada tarea que se realiza, se crea una nueva rama para trabajar en ella. Esta rama parte de develop.
+    \item Hotfix: Se encarga de corregir una incidencia. Parte de develop.
+    \item Releases: Parte de develop. Se fusionará con la rama master.
+\end{itemize}
+Con el objetivo de ser pragmáticos se usarán principalmente las ramas master y develop, ya que al ser una única persona en el proyecto será más ágil.
+
+\subsection{Desviaciones de la metodología inicial}
+
+En el transcurso de este proyecto, se ha llevado a cabo una revisión periódica de la metodología adoptada, con especial atención en la metodología Kanban para la gestión de tareas y el modelo Git Flow para el control de versiones, especialmente útil dado que en ocasiones necesito trabajar desde distintos ordenadores.
+Tras una evaluación, se ha confirmado que no ha sido necesario implementar cambios en estas metodologías ya que han demostrado ser eficaces y adecuadas para las necesidades y los objetivos del proyecto.
+
+La metodología Kanban, con su enfoque en la visualización de tareas y la limitación del trabajo en progreso, ha demostrado ser una herramienta indispensable para la gestión eficiente del proyecto. Esta metodología ha permitido una buena organización y priorización de tareas, crucial dado el carácter individual del proyecto. La capacidad de adaptar rápidamente el flujo de trabajo a las necesidades cambiantes y la facilidad de identificar y abordar los cuellos de botella han sido aspectos importantes de esta metodología. En concreto, ha ayudado a mitigar los retrasos en la disponibilidad de la cuenta del BSC para poder entrenar modelos de redes neuronales, para poder así verificar la corrección del código escrito.
+
+En lo que respecta al desarrollo de código, Git Flow ha seguido siendo una metodología de control de versiones muy eficaz. Con su estructura clara y su enfoque en la organización han facilitado la gestión y documentación de los cambios en el código de manera ordenada y coherente. Esta continuidad ha sido vital para evitar confusiones y errores, especialmente en un proyecto donde la autogestión es clave.
+
+La decisión de mantener estas metodologías ha sido una muestra de la importancia de elegir herramientas adecuadas desde el inicio del proyecto. Esta continuidad metodológica no solo ha contribuido a la eficiencia del trabajo, si no que también ha permitido una mayor concentración en los aspectos técnicos y creativos del proyecto, en lugar de tener que adaptarse a nuevas estructuras de trabajo

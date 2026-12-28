@@ -1,0 +1,31 @@
+ID	Task	Time(h)	Dependencias	Recursos
+\textbf{GP}	\textbf{Gestión del proyecto}	68.00	-	Portátil
+GP.1	Alcance	18.00	-	Portátil
+GP.2	Planificación	12.00	GP.1	Portátil
+GP.3	Presupuesto	14.00	GP.2	Portátil
+GP.4	Informe de sostenibilidad	14.00	GP.3	Portátil
+GP.5	Reuniones	10.00	-	-
+\textbf{FT}	\textbf{Fase teórica}	163.50	-	Tablet
+FT.1	Aprendizaje de pytorch	17.50	-	Portátil
+FT.2	Estudio del estado-del-arte	50.00	-	Tablet
+FT.3	Estudio de las complicaciones al entrenar modelos	10.50	-	Tablet
+FT.4	Elección de métricas	7.00	-	Tablet
+FT.5	Diseño del modelo de detección	34.00	FT.2	Portátil
+FT.6	Diseño del modelo de aumentación de datos	34.00	FT.2	Portátil
+FT.7	Estimación del tiempo de entrenamiento	10.50	FT.5, FT.6	Portátil
+\textbf{FP}	\textbf{Fase práctica}	229.80	-	Portátil
+FP.1	Preprocesamiento de los datos	7.00	-	Portátil
+FP.2	Implementación de un modelo de segmentación	30.00	-	Portátil, BSC
+FP.2.1	Ajuste y optimización	50.00	-	Portátil, BSC
+FP.2.2	Evaluación del modelo	10.00	-	Portátil, BSC
+FP.3	Implementación del modelo de aumentación	31.20	FP.2, FP.2.1, FP.2.2	Portátil, BSC
+FP.3.1	Ajuste y optimización	50.00	-	Portátil, BSC
+FP.3.2	Evaluación del modelo	9.60	-	Portátil, BSC
+FP.4	Guardado de modelos	2.00	-	Portátil, BSC
+FP.5	Experimentación	40.00	FP.3, FP.3.1, FP.3.2	Portátil, BSC
+\textbf{DP}	\textbf{Documentación del proyecto}	78.70	-	Portátil
+DP.1	Documentación	43.70	-	Portátil
+DP.2	Conclusiones	10.00	FP.5	Portátil
+DP.3	Presentación	15.00	DP.2	Portátil
+DP.4	Lectura	10.00	-	Portátil
+	TOTAL	540.00	-	

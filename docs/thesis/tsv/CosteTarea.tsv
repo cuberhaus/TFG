@@ -1,0 +1,30 @@
+Tarea	Coste Tarea
+\textbf{Gestión del proyecto}	-
+Alcance	377.71
+Planificación	251.81
+Presupuesto	293.78
+Informe de sostenibilidad	293.78
+Reuniones	209.84
+\textbf{Fase teórica}	-
+Aprendizaje de pytorch	367.22
+Estudio del estado-del-arte	1094.46
+Estudio de las complicaciones al entrenar modelos	229.84
+Elección de métricas	153.22
+Diseño del modelo de detección	744.23
+Diseño del modelo de aumentación de datos	744.23
+Estimación del tiempo de entrenamiento	229.84
+\textbf{Fase práctica}	-
+Preprocesamiento de los datos	146.89
+Implementación de un modelo de segmentación	629.52
+Ajuste y optimización	1049.21
+Evaluación del modelo	209.84
+Implementación del modelo de aumentación	654.71
+Ajuste y optimización	1049.21
+Evaluación del modelo	201.45
+Guardado de modelos	41.97
+Experimentación	839.37
+\textbf{Documentación del proyecto}	-
+Documentación	956.56
+Conclusiones	218.89
+Presentación	255.85
+Lectura	170.57

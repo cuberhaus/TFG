@@ -1,0 +1,80 @@
+\documentclass{report} % Article is for shorter documents, report is best suited for longer documents like thesis
+\usepackage[inkscapeformat=png]{svg} % Allows to include SVG
+\usepackage{adjustbox}  % Allows to adjust content
+\usepackage{amsfonts} % For mathematical symbols
+\usepackage{csquotes} % Solve warning for biblatex
+\usepackage{csvsimple} % Dynamic data from csv but simpler
+\usepackage{eurosym} % Simbolo del euro
+\usepackage{float} % In images to Include the [H] so that the image is where it should be (very important)
+\usepackage{forest} % Directory structure diagram
+\usepackage{graphicx} % Required for inserting images
+\usepackage{hyperref} % Allows Latex to create hyperlinks (for index)
+\usepackage{lscape} % Landscape
+\usepackage{pdflscape} % Rotate landscape
+\usepackage{pdfpages} % Permite añadir la portada desde archivo pdf
+\usepackage{pgfplotstable} % To allow dynamic data from CSV
+\usepackage{wrapfig} % Wrap text around figures
+\usepackage[english,spanish]{babel}
+\title{E4}
+\author{Pol Casacuberta Gil}
+\date{September 2023}
+
+\hypersetup{
+    colorlinks,
+    citecolor=black,
+    filecolor=black,
+    linkcolor=black,
+    urlcolor=black
+}
+\usepackage[
+backend=biber,
+%style=alphabetic,
+style=numeric,
+sorting=ynt
+]{biblatex}
+
+\addbibresource{bibliography.bib}
+
+%\includeonly{tex/alcance}
+%\includeonly{tex/planificacion}
+%\includeonly{tex/presupuesto}
+%\includeonly{tex/sostenibilidad}
+%\includeonly{tex/segmentacion}
+
+\pgfplotsset{compat=1.18}
+
+\begin{document}
+\includepdf[pages=-]{pdf/portada.pdf}
+\include{tex/abstract}
+\tableofcontents 
+
+\newpage
+\listoftables
+\newpage
+\listoffigures
+\newpage
+
+%%% E1
+\include{tex/alcance}
+%%% E2
+\include{tex/planificacion}
+%%% E3
+\include{tex/presupuesto}
+%%% E4
+\include{tex/sostenibilidad}
+
+% red de segmentación
+\include{tex/segmentacion}
+% red de aumentación
+\include{tex/aumentacion}
+
+\include{tex/analisis_datos}
+\include{tex/experimentacion}
+\include{tex/conclusiones}
+\include{tex/trabajo_futuro}
+
+\newpage
+
+\printbibliography{}
+
+\end{document}
